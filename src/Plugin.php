@@ -32,6 +32,7 @@ final class Plugin {
 		// Until an admin screen loads, Settings falls back to the defaults, so nothing is missing.
 		if ( is_admin() ) {
 			Lifecycle::upgrade();
+			SettingsScreen::register();
 		}
 
 		Shortcode::register();
