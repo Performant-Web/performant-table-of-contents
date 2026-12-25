@@ -34,6 +34,9 @@ final class Plugin {
 			Lifecycle::upgrade();
 		}
 
+		Shortcode::register();
+		ContentFilter::register();
+
 		/**
 		 * Fires once the plugin has booted.
 		 */

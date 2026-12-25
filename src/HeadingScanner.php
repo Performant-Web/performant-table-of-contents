@@ -39,6 +39,7 @@ class HeadingScanner {
 		$skip_name = null; // Tag name of the excluded container we are inside.
 		$skip_open = 0;    // Open tags of that name not yet closed.
 		$current   = null; // Heading being read: level, id, text, tag.
+		$position  = 0;    // Heading tags seen so far, listed or not, so a second pass can find this one again.
 
 		while ( $p->next_token() ) {
 			$type = $p->get_token_type();
@@ -70,6 +71,8 @@ class HeadingScanner {
 				$ids[ $id ] = true;
 			}
 
+			$here = in_array( $tag, self::HEADINGS, true ) ? $position++ : -1;
+
 			if ( null !== $skip_name ) {
 				if ( $skip_name === $tag ) {
 					++$skip_open;
@@ -88,6 +91,7 @@ class HeadingScanner {
 					'level' => (int) substr( $tag, 1 ),
 					'id'    => is_string( $id ) && '' !== $id ? $id : null,
 					'text'  => '',
+					'pos'   => $here,
 				);
 			}
 		}
@@ -129,7 +133,7 @@ class HeadingScanner {
 		$raw     = is_string( $current['text'] ) ? $current['text'] : '';
 		$text    = str_replace( "\u{A0}", ' ', $raw );
 		$text    = trim( (string) preg_replace( '/\s+/u', ' ', $text ) );
-		$heading = new Heading( (int) $current['level'], $text, is_string( $current['id'] ) ? $current['id'] : null, count( $headings ) );
+		$heading = new Heading( (int) $current['level'], $text, is_string( $current['id'] ) ? $current['id'] : null, count( $headings ), (int) ( $current['pos'] ?? -1 ) );
 
 		/**
 		 * Return true to leave a heading out of the list.

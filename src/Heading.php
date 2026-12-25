@@ -41,17 +41,26 @@ final class Heading {
 	public $index;
 
 	/**
+	 * Position among all heading tags in the HTML, listed or not; -1 when unknown.
+	 *
+	 * @var int
+	 */
+	public $position;
+
+	/**
 	 * Build a heading.
 	 *
 	 * @param int         $level Heading level, 1 to 6.
 	 * @param string      $text  Plain text.
 	 * @param string|null $id    Existing id or null.
 	 * @param int         $index Position among the returned headings.
+	 * @param int         $position Position among all heading tags in the HTML.
 	 */
-	public function __construct( int $level, string $text, ?string $id, int $index ) {
-		$this->level = $level;
-		$this->text  = $text;
-		$this->id    = $id;
-		$this->index = $index;
+	public function __construct( int $level, string $text, ?string $id, int $index, int $position = -1 ) {
+		$this->level    = $level;
+		$this->text     = $text;
+		$this->id       = $id;
+		$this->index    = $index;
+		$this->position = $position;
 	}
 }
