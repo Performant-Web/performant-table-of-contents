@@ -1,0 +1,12 @@
+{
+	"_note": "The repo's About box, kept in code (factory#317): the description is the plugin's one-liner, identical in README.md, readme.txt and the website's plugin page (website#111). Applied to the repo settings by hand until the repo-meta workflow exists.",
+	"description": "A table of contents block that lists a page's headings with jump links. No script, no layout shift, and nothing on pages that don't use it.",
+	"homepage": "https://performantweb.com/plugins/table-of-contents",
+	"topics": [
+		"wordpress",
+		"wordpress-plugin",
+		"table-of-contents",
+		"toc",
+		"blocks"
+	]
+}
