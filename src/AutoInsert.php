@@ -35,7 +35,7 @@ class AutoInsert {
 			return $content;
 		}
 		$post = get_post();
-		if ( null === $post || get_post_meta( $post->ID, '_perftoc_off', true ) ) {
+		if ( null === $post || get_post_meta( $post->ID, PostOptOut::META, true ) ) {
 			return $content;
 		}
 

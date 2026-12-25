@@ -33,6 +33,7 @@ final class Plugin {
 		if ( is_admin() ) {
 			Lifecycle::upgrade();
 			SettingsScreen::register();
+			PostOptOut::register();
 		}
 
 		Shortcode::register();
