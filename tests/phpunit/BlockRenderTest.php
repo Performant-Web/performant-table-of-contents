@@ -1,0 +1,119 @@
+<?php
+/**
+ * Block: the dynamic block printed through the_content.
+ *
+ * @package Performant\TableOfContents
+ */
+
+namespace Performant\TableOfContents\Tests;
+
+use WP_Block_Type_Registry;
+use WP_UnitTestCase;
+
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- the_content is core's hook.
+
+/**
+ * Covers Block (SPEC §9 component 10, F1, P5).
+ */
+class BlockRenderTest extends WP_UnitTestCase {
+
+	private const BODY = "<h2>Intro</h2>\n<p>a</p>\n<h2>Setup</h2>\n<h3>Install</h3>\n<h4>Deep</h4>\n<h2>Use</h2>";
+
+	/**
+	 * Render content as the single post.
+	 *
+	 * @param string $content Post content.
+	 */
+	private function render( string $content ): string {
+		$id = self::factory()->post->create( array( 'post_content' => $content ) );
+		$this->go_to( get_permalink( $id ) );
+		setup_postdata( get_post( $id ) );
+		return apply_filters( 'the_content', $content );
+	}
+
+	/**
+	 * Block comment with attributes.
+	 *
+	 * @param array<string, mixed> $attrs Attributes.
+	 */
+	private function block( array $attrs = array() ): string {
+		$json = array() === $attrs ? '' : wp_json_encode( $attrs ) . ' ';
+		return '<!-- wp:performant-table-of-contents/toc ' . $json . "/-->\n\n";
+	}
+
+	/**
+	 * Registered with five attributes and no assets.
+	 */
+	public function test_registered(): void {
+		$type = WP_Block_Type_Registry::get_instance()->get_registered( 'performant-table-of-contents/toc' );
+		$this->assertNotNull( $type );
+		$this->assertSame( array( 'title', 'levels', 'ordered', 'collapsed', 'collapsible' ), array_slice( array_keys( $type->attributes ), 0, 5 ) );
+		$this->assertEmpty( $type->editor_script_handles );
+		$this->assertEmpty( $type->script_handles );
+		$this->assertEmpty( $type->view_script_handles );
+		$this->assertEmpty( $type->style_handles );
+		$this->assertEmpty( $type->view_style_handles );
+	}
+
+	/**
+	 * F1: one list with the headings.
+	 */
+	public function test_prints_the_list(): void {
+		$html = $this->render( $this->block() . self::BODY );
+		$this->assertSame( 1, substr_count( $html, '<nav class="perftoc"' ) );
+		foreach ( array( 'intro', 'setup', 'install', 'use' ) as $id ) {
+			$this->assertStringContainsString( 'href="#' . $id . '"', $html );
+		}
+		$this->assertStringNotContainsString( 'perftoc:', $html );
+	}
+
+	/**
+	 * Attributes: levels, title, collapsed.
+	 */
+	public function test_attributes(): void {
+		$html = $this->render( $this->block( array( 'levels' => array( 2, 3 ) ) ) . self::BODY );
+		$this->assertStringNotContainsString( 'href="#deep"', $html );
+		$this->assertStringContainsString( 'href="#install"', $html );
+
+		$attrs = array(
+			'title'       => '',
+			'collapsible' => false,
+		);
+		$html  = $this->render( $this->block( $attrs ) . self::BODY );
+		$this->assertStringNotContainsString( 'perftoc-title', $html );
+
+		$html = $this->render( $this->block( array( 'collapsed' => true ) ) . self::BODY );
+		$this->assertMatchesRegularExpression( '/<details(?![^>]*\bopen\b)/', $html );
+	}
+
+	/**
+	 * Two blocks both print with the same hrefs.
+	 */
+	public function test_two_blocks(): void {
+		$html = $this->render( $this->block() . $this->block() . self::BODY );
+		$this->assertSame( 2, substr_count( $html, '<nav class="perftoc"' ) );
+		$this->assertSame( 2, substr_count( $html, 'href="#setup"' ) );
+	}
+
+	/**
+	 * Block and shortcode print the same list.
+	 */
+	public function test_same_as_shortcode(): void {
+		$block = $this->render( $this->block() . self::BODY );
+		$short = $this->render( "[perftoc]\n\n" . self::BODY );
+		$nav   = static function ( string $html ): string {
+			preg_match( '#<nav class="perftoc".*?</nav>#s', $html, $m );
+			return $m[0] ?? '';
+		};
+		$this->assertNotSame( '', $nav( $block ) );
+		$this->assertSame( $nav( $short ), $nav( $block ) );
+	}
+
+	/**
+	 * Invalid attribute falls back to the site's levels.
+	 */
+	public function test_invalid_attribute_falls_back(): void {
+		$html = $this->render( $this->block( array( 'levels' => array( 'x' ) ) ) . self::BODY );
+		$this->assertStringContainsString( 'href="#install"', $html );
+	}
+}

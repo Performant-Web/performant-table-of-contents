@@ -35,6 +35,7 @@ final class Plugin {
 		}
 
 		Shortcode::register();
+		Block::register();
 		ContentFilter::register();
 
 		/**
