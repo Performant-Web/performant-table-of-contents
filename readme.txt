@@ -23,7 +23,12 @@ Nothing is deleted. While it is off, a table of contents block prints nothing an
 
 Its settings and the per-post "no table of contents" choices are removed, on every site of a network. Your posts are never edited: the heading ids and block comments stay in your content. To keep the settings, turn on "keep data" before deleting.
 
+= Do heading links keep working after I edit a heading? =
+
+Yes. When you save a post that has the block, or whose type is ticked in the settings, the plugin adds an id to each heading that has none, and never changes one that exists. Headings inside other blocks (such as Custom HTML) get an id only when the page is shown. Page builders that keep their content outside the normal post content are not written to; their lists use ids made when the page is shown.
+
 == Changelog ==
 
 = 0.1.0 =
 * In development.
+* Heading ids are written when a post is saved, so links stay the same after a heading is edited.

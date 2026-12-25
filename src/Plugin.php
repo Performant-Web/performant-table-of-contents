@@ -37,6 +37,7 @@ final class Plugin {
 		Shortcode::register();
 		Block::register();
 		ContentFilter::register();
+		IdWriter::register();
 
 		/**
 		 * Fires once the plugin has booted.
