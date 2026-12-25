@@ -42,13 +42,13 @@ class BlockRenderTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Registered with five attributes and no assets.
+	 * Registered with five attributes and an editor script only.
 	 */
 	public function test_registered(): void {
 		$type = WP_Block_Type_Registry::get_instance()->get_registered( 'performant-table-of-contents/toc' );
 		$this->assertNotNull( $type );
 		$this->assertSame( array( 'title', 'levels', 'ordered', 'collapsed', 'collapsible' ), array_slice( array_keys( $type->attributes ), 0, 5 ) );
-		$this->assertEmpty( $type->editor_script_handles );
+		$this->assertNotEmpty( $type->editor_script_handles );
 		$this->assertEmpty( $type->script_handles );
 		$this->assertEmpty( $type->view_script_handles );
 		$this->assertEmpty( $type->style_handles );
@@ -115,5 +115,31 @@ class BlockRenderTest extends WP_UnitTestCase {
 	public function test_invalid_attribute_falls_back(): void {
 		$html = $this->render( $this->block( array( 'levels' => array( 'x' ) ) ) . self::BODY );
 		$this->assertStringContainsString( 'href="#install"', $html );
+	}
+
+	/**
+	 * The editor gets the defaults and the cap inline.
+	 */
+	public function test_editor_defaults_inline(): void {
+		$cap = static fn() => 7;
+		add_filter( 'perftoc_max_headings', $cap );
+		do_action( 'enqueue_block_editor_assets' );
+		remove_filter( 'perftoc_max_headings', $cap );
+
+		$data = wp_scripts()->get_data( 'performant-table-of-contents-toc-editor-script', 'before' );
+		$this->assertIsArray( $data );
+		$js = implode( '', $data );
+		$this->assertStringContainsString( 'perftocEditor', $js );
+		$this->assertStringContainsString( '"max":7', $js );
+		$this->assertStringContainsString( '"levels":[2,3,4]', $js );
+	}
+
+	/**
+	 * The front end loads no script of ours.
+	 */
+	public function test_front_end_enqueues_nothing(): void {
+		$this->render( $this->block() . self::BODY );
+		do_action( 'wp_enqueue_scripts' );
+		$this->assertSame( array(), array_values( array_filter( wp_scripts()->queue, fn( $h ) => str_contains( $h, 'performant-table-of-contents' ) ) ) );
 	}
 }
