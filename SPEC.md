@@ -199,7 +199,7 @@ v1 is done when every box is checked. Test files are in §12.
 | 2 | `Settings` | Typed settings with defaults and sanitising (CORE C2) | 1 |
 | 3 | `SettingsScreen` | The one submenu screen (CORE C3), including Copy diagnostics (CORE C8) | 2 |
 | 4 | `Context` | Decides if a list may print on this request: single item, main query, main content, not feed, REST, excerpt or admin | 2 |
-| 5 | `HeadingScanner` | Reads the HTML with `WP_HTML_Tag_Processor` and returns headings (level, text, id), skipping `perftoc-skip`, `nav`, `aside`, `header` | — |
+| 5 | `HeadingScanner` | Reads the HTML with `WP_HTML_Tag_Processor` and returns headings (level, text, id), skipping `perftoc-skip`, `nav`, `aside`, `header`, Query Loop and Post Template output; also returns every id on the page. Returns `Heading` value objects (level, text, id, index), a data shape, not a component | — |
 | 6 | `IdMaker` | Makes an id from text: letters and numbers, lower case, `-`, cut at 80, `section` fallback; adds a suffix for duplicates against every id on the page | — |
 | 7 | `IdWriter` | On save of a post that has a block or whose type is ticked, writes ids into headings without one; never replaces; skips autosaves and revisions | 5, 6 |
 | 8 | `ListBuilder` | Turns headings into a nested list: levels, skipped levels, the cap, the plain text of each heading | 5 |
