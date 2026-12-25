@@ -28,6 +28,12 @@ final class Plugin {
 		}
 		self::$booted = true;
 
+		// Admin only: the stored version is an autoload-off option, and a front-end load must add no query (SPEC §10).
+		// Until an admin screen loads, Settings falls back to the defaults, so nothing is missing.
+		if ( is_admin() ) {
+			Lifecycle::upgrade();
+		}
+
 		/**
 		 * Fires once the plugin has booted.
 		 */
