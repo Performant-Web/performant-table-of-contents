@@ -21,7 +21,9 @@ class Block {
 	 * Register the block on init.
 	 */
 	public static function register(): void {
-		add_action( 'init', array( new self(), 'register_block' ) );
+		$block = new self();
+		add_action( 'init', array( $block, 'register_block' ) );
+		add_action( 'enqueue_block_editor_assets', array( $block, 'editor_defaults' ) );
 	}
 
 	/**
@@ -31,6 +33,25 @@ class Block {
 		register_block_type(
 			PERFTOC_DIR . '/assets/editor',
 			array( 'render_callback' => array( $this, 'render' ) )
+		);
+	}
+
+	/**
+	 * Hand the editor the site's defaults, so the preview matches what the front end prints.
+	 */
+	public function editor_defaults(): void {
+		$settings = Settings::get();
+		$data     = array(
+			'levels'    => array_values( array_map( 'intval', (array) $settings['levels'] ) ),
+			'ordered'   => (bool) $settings['ordered'],
+			'collapsed' => (bool) $settings['collapsed'],
+			'title'     => null === $settings['title'] ? null : (string) $settings['title'],
+			'max'       => max( 1, (int) apply_filters( 'perftoc_max_headings', 100 ) ),
+		);
+		wp_add_inline_script(
+			'performant-table-of-contents-toc-editor-script',
+			'window.perftocEditor = ' . wp_json_encode( $data ) . ';',
+			'before'
 		);
 	}
 
