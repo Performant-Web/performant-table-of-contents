@@ -23,6 +23,13 @@ class Settings {
 	private static ?array $cache = null;
 
 	/**
+	 * The site the cached value belongs to: a switch to another site reads that site's option.
+	 *
+	 * @var int|null
+	 */
+	private static ?int $cache_blog = null;
+
+	/**
 	 * The default settings.
 	 *
 	 * @return array<string,mixed>
@@ -48,17 +55,14 @@ class Settings {
 	 * @return array<string,mixed>
 	 */
 	public static function get(): array {
-		if ( null === self::$cache ) {
-			$stored      = get_option( self::OPTION, array() );
-			self::$cache = is_array( $stored ) ? $stored : array();
-		}
+		$stored   = self::cached();
 		$defaults = self::defaults();
 		$result   = $defaults;
 		foreach ( $defaults as $key => $default ) {
-			if ( ! array_key_exists( $key, self::$cache ) ) {
+			if ( ! array_key_exists( $key, $stored ) ) {
 				continue;
 			}
-			$clean = self::clean_key( $key, self::$cache[ $key ] );
+			$clean = self::clean_key( $key, $stored[ $key ] );
 			if ( null !== $clean || 'title' === $key ) {
 				$result[ $key ] = $clean['value'] ?? $default;
 			}
@@ -108,8 +112,31 @@ class Settings {
 		} else {
 			update_option( self::OPTION, $result['settings'], false );
 		}
-		self::$cache = $result['settings'];
+		self::remember( $result['settings'] );
 		return $result['corrected'];
+	}
+
+	/**
+	 * The stored value for the current site, read once per request and site.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function cached(): array {
+		if ( null === self::$cache || get_current_blog_id() !== self::$cache_blog ) {
+			$stored = get_option( self::OPTION, array() );
+			self::remember( is_array( $stored ) ? $stored : array() );
+		}
+		return self::$cache ?? array();
+	}
+
+	/**
+	 * Keep a value as the current site's.
+	 *
+	 * @param array<string,mixed> $settings Stored values.
+	 */
+	private static function remember( array $settings ): void {
+		self::$cache      = $settings;
+		self::$cache_blog = get_current_blog_id();
 	}
 
 	/**
@@ -152,7 +179,8 @@ class Settings {
 	 * Forget the value read in this request (for tests).
 	 */
 	public static function reset(): void {
-		self::$cache = null;
+		self::$cache      = null;
+		self::$cache_blog = null;
 	}
 
 	/**
