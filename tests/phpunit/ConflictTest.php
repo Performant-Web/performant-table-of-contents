@@ -176,7 +176,7 @@ class ConflictTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Classic Editor content with a shortcode gets ids on save (§15 Q1).
+	 * Classic Editor content in a ticked post type gets ids on save (§15 Q1, §9 row 7).
 	 */
 	public function test_classic_content_gets_ids_on_save(): void {
 		Settings::update( array( 'post_types' => array( 'post' ) ) ); // SPEC §9 row 7: a block, or a ticked type.
