@@ -6,11 +6,11 @@ const HEADER = 80;
 test.describe( 'Jump links (SPEC F5)', () => {
 	test.afterEach( async ( { page, requestUtils } ) => {
 		await requestUtils.deleteAllPosts();
-		await saveScrollSettings( page, HEADER, false );
+		await saveScrollSettings( page, 0, false );
 	} );
 
 	test( 'a jump lands below a sticky header', async ( { page, requestUtils } ) => {
-		await saveScrollSettings( page, 0, false );
+		await saveScrollSettings( page, HEADER, false );
 		const post = await createTocPost( requestUtils, {}, 10 );
 		await page.goto( post.link );
 		// Test-only stand-in for a theme's sticky header.
