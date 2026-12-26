@@ -32,4 +32,5 @@ Yes. When you save a post that has the block, or whose type is ticked in the set
 = 0.1.0 =
 * In development.
 * Heading ids are written when a post is saved, so links stay the same after a heading is edited.
+* Settings → Privacy → Policy Guide states that the plugin stores no visitor data.
 * The Table of Contents block shows a live preview of the headings in the editor, with its settings in the sidebar.

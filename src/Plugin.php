@@ -34,6 +34,7 @@ final class Plugin {
 			Lifecycle::upgrade();
 			SettingsScreen::register();
 			PostOptOut::register();
+			PrivacyPolicy::register();
 		}
 
 		Shortcode::register();
