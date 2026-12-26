@@ -69,6 +69,19 @@ class HeadingScannerTest extends WP_UnitTestCase {
 		$this->assertSame( array( 'Read this & more now' ), $this->texts( $html ) );
 	}
 
+	public function test_nbsp_entities_become_one_ordinary_space(): void {
+		$this->assertSame( array( 'A B', 'C D' ), $this->texts( '<h2>A&nbsp;B</h2><h2>C&#160;D</h2>' ) );
+	}
+
+	public function test_amp_entity_is_decoded(): void {
+		$this->assertSame( array( 'Q & A' ), $this->texts( '<h2>Q &amp; A</h2>' ) );
+	}
+
+	public function test_skip_class_is_a_whole_token_not_a_substring(): void {
+		$html = '<h2 class="perftoc-skip-me">Listed</h2><h2 class="x perftoc-skip">Hidden</h2>';
+		$this->assertSame( array( 'Listed' ), $this->texts( $html ) );
+	}
+
 	public function test_image_only_heading_has_empty_text(): void {
 		$this->assertSame( array( '' ), $this->texts( '<h2><img src="a.png" alt="A"></h2>' ) );
 	}
