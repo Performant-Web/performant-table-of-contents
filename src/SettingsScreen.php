@@ -147,26 +147,27 @@ final class SettingsScreen {
 			$levels[ (string) $i ] = 'H' . $i;
 		}
 
-		self::row( $labels['post_types'], self::choices( 'checkbox', 'post_types', $post_types, array_map( 'strval', $s['post_types'] ) ) );
+		self::row( $labels['post_types'], self::choices( 'checkbox', 'post_types', $labels['post_types'], $post_types, array_map( 'strval', $s['post_types'] ) ) );
 		$positions = array(
 			'before_first_heading' => __( 'Before the first heading', 'performant-table-of-contents' ),
 			'top'                  => __( 'At the top of the content', 'performant-table-of-contents' ),
 		);
-		self::row( $labels['position'], self::choices( 'radio', 'position', $positions, array( $s['position'] ) ) );
+		self::row( $labels['position'], self::choices( 'radio', 'position', $labels['position'], $positions, array( $s['position'] ) ) );
 		self::row( $labels['min_headings'], self::input( 'number', 'min_headings', (string) $s['min_headings'], 'min="1" max="100" class="small-text"' ), 'min_headings' );
-		self::row( $labels['levels'], self::choices( 'checkbox', 'levels', $levels, array_map( 'strval', $s['levels'] ) ) );
+		self::row( $labels['levels'], self::choices( 'checkbox', 'levels', $labels['levels'], $levels, array_map( 'strval', $s['levels'] ) ) );
 		$types_list = array(
 			'0' => __( 'Bulleted', 'performant-table-of-contents' ),
 			'1' => __( 'Numbered', 'performant-table-of-contents' ),
 		);
-		self::row( $labels['ordered'], self::choices( 'radio', 'ordered', $types_list, array( $s['ordered'] ? '1' : '0' ) ) );
+		self::row( $labels['ordered'], self::choices( 'radio', 'ordered', $labels['ordered'], $types_list, array( $s['ordered'] ? '1' : '0' ) ) );
 		$placeholder = esc_attr__( 'Contents', 'performant-table-of-contents' );
 		self::row( $labels['title'], self::input( 'text', 'title', (string) ( $s['title'] ?? '' ), 'class="regular-text" placeholder="' . $placeholder . '"' ), 'title' );
 		self::row( $labels['collapsed'], self::single( 'collapsed', (bool) $s['collapsed'] ), 'collapsed' );
 		self::row(
 			$labels['offset'],
 			self::input( 'number', 'offset', (string) $s['offset'], 'min="0" max="500" class="small-text"' ) . ' px'
-			. '<p class="description">' . esc_html__( "Set this to your sticky header's height if jump links land under it.", 'performant-table-of-contents' ) . '</p>'
+			. '<p class="description">' . esc_html__( "Set this to your sticky header's height if jump links land under it.", 'performant-table-of-contents' ) . '</p>',
+			'offset'
 		);
 		self::row(
 			$labels['smooth'],
@@ -228,12 +229,13 @@ final class SettingsScreen {
 	 *
 	 * @param string                   $type    checkbox or radio.
 	 * @param string                   $name    Settings key.
+	 * @param string                   $legend  The group's name, read by screen readers (the row's heading shows it).
 	 * @param array<int|string,string> $options Value => label.
 	 * @param string[]                 $current Selected values.
 	 */
-	private static function choices( string $type, string $name, array $options, array $current ): string {
+	private static function choices( string $type, string $name, string $legend, array $options, array $current ): string {
 		$suffix = 'checkbox' === $type ? '[]' : '';
-		$out    = '<fieldset>';
+		$out    = '<fieldset><legend class="screen-reader-text"><span>' . esc_html( $legend ) . '</span></legend>';
 		foreach ( $options as $value => $label ) {
 			$out .= sprintf(
 				'<label><input type="%1$s" name="%2$s[%3$s]%7$s" value="%4$s"%5$s> %6$s</label><br>',
