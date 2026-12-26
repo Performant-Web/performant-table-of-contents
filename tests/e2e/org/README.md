@@ -12,12 +12,12 @@ The shared end-to-end tests every Performant plugin runs. They encode the factor
 | `autoload.spec.ts` | autoloaded options grow by at most 2 KB from before a first activation to after the main flow | present |
 | `frontend-zero.spec.ts` | no added front-end queries; time recorded, not gated (row 109) | present |
 | `textdomain.spec.ts` | no early text-domain loading notices in a non-English locale; our screen's heading translated (a test-only German file for our domain stands in until wordpress.org language packs exist) | present |
-| `a11y.spec.ts` | axe-core on each of our screens: no serious or critical violations | with the first screen |
-| `admin-visual.spec.ts` | screenshots of our screens, left-to-right and right-to-left | with the first screen |
+| `a11y.spec.ts` | axe-core on each of our screens: no serious or critical violations | present: Settings → Table of Contents, default and after a corrected save |
+| `admin-visual.spec.ts` | screenshots of our screens, left-to-right and right-to-left | present, in `tests/e2e/` (the `visual-baselines` workflow takes only `tests/e2e/<spec>-snapshots/`) |
 | `no-email.spec.ts` | no `wp_mail()` call SPEC does not name (SPEC names none: the allowed list is empty) | present |
 | `upgrade.spec.ts` | upgrading from every released version keeps data and settings | after the first release |
 
-The specs "with the first screen" are in the pilot plugins, ready to copy: [Activity Log's `tests/e2e/org/`](https://github.com/Performant-Web/performant-activity-log/tree/main/tests/e2e/org).
+`a11y.spec.ts` and `admin-visual.spec.ts` were ported from the pilot, [Activity Log](https://github.com/Performant-Web/performant-activity-log/tree/main/tests/e2e). The visual baselines are made by the `visual-baselines` workflow (the label `update-baselines` on a PR), never by hand.
 
 The test-only fixtures in `tests/e2e/fixtures/` are copied into the tests site's `mu-plugins` by the spec that needs them, and removed after it. `no-outbound.spec.ts`, `autoload.spec.ts` and `lifecycle.spec.ts` share the main flow in `tests/e2e/utils/main-flow.ts`.
 

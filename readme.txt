@@ -83,3 +83,4 @@ No. The front end has no JavaScript. Collapsing the list uses the `<details>` el
 * Heading ids are written when a post is saved, so links stay the same after a heading is edited.
 * Settings → Privacy → Policy Guide states that the plugin stores no visitor data.
 * The Table of Contents block shows a live preview of the headings in the editor, with its settings in the sidebar.
+* Settings → Table of Contents: screen readers name the Offset field and each group of checkboxes and radio buttons.
