@@ -211,6 +211,7 @@ v1 is done when every box is checked. Test files are in §12.
 | 14 | `PostOptOut` | The editor sidebar checkbox and its post meta | 2 |
 | 15 | `EditorScript` | The block's editor side: preview of the list as the editor changes, empty and no-headings messages (admin only) | 10 |
 | 16 | `Lifecycle` | Activation check, versioned idempotent migrations, uninstall registry (CORE C12) | 1 |
+| 17 | `PrivacyPolicy` | Registers the privacy-policy suggestion text on `admin_init` (§13); no exporter or eraser (admin only) | 1 |
 
 - **Data:** options only; no custom tables, no transients. One post meta (`_perftoc_off`) for the opt-out.
 
@@ -236,6 +237,7 @@ v1 is done when every box is checked. Test files are in §12.
 | `src/Settings*`, `src/SettingsScreen*` | F2, F5, F7 | administrator, editor (refused) |
 | `src/PostOptOut*` | F2 | author, editor |
 | `src/Lifecycle*`, `uninstall.php` | F8 | administrator |
+| `src/PrivacyPolicy*` | — (Settings → Privacy → Policy Guide) | administrator |
 | `src/Plugin*` | all | administrator |
 
 ## 10. Performance budget
