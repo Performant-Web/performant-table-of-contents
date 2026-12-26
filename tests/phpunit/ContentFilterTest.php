@@ -135,4 +135,62 @@ class ContentFilterTest extends WP_UnitTestCase {
 		clean_post_cache( $id );
 		$this->assertSame( $content, get_post( $id )->post_content );
 	}
+
+	/**
+	 * SPEC §10, §12 N8: 5,000 headings list 100, every heading gets an id, and the page is scanned once.
+	 */
+	public function test_five_thousand_headings_list_one_hundred_and_scan_once(): void {
+		$body = '';
+		for ( $i = 1; $i <= 5000; $i++ ) {
+			$body .= "<h2>Heading {$i}</h2><p>Paragraph {$i}</p>";
+		}
+		$scans = 0;
+		$count = static function ( $skip ) use ( &$scans ) {
+			++$scans;
+			return $skip;
+		};
+		add_filter( 'perftoc_skip_heading', $count );
+		$html = $this->render( $this->placed() . $body );
+		remove_filter( 'perftoc_skip_heading', $count );
+
+		preg_match( '#<nav class="perftoc".*?</nav>#s', $html, $nav );
+		$this->assertNotEmpty( $nav );
+		preg_match_all( '/<a href="#([^"]+)"/', $nav[0], $links );
+		$this->assertCount( 100, $links[1] );
+		$this->assertSame( 'heading-1', $links[1][0] );
+		$this->assertSame( 'heading-100', $links[1][99] );
+		$this->assertSame( 5000, preg_match_all( '/<h2 id="[^"]+"/', $html ), 'every heading has an id' );
+		$this->assertSame( 5000, $scans, 'each heading is read once: one scan per the_content call' );
+	}
+
+	/**
+	 * The same text in two scripts gives distinct ids.
+	 */
+	public function test_same_heading_in_two_languages_gets_distinct_ids(): void {
+		$html = $this->render( $this->placed() . '<h2>Setup</h2><h2>Настройка</h2><h2>Setup</h2>' );
+		preg_match_all( '/<h2 id="([^"]+)"/', $html, $ids );
+		$this->assertCount( 3, $ids[1] );
+		$this->assertCount( 3, array_unique( $ids[1] ), 'ids are distinct: ' . implode( ',', $ids[1] ) );
+	}
+
+	/**
+	 * A heading added by a block that renders late is listed.
+	 */
+	public function test_heading_from_a_late_rendering_block_is_listed(): void {
+		$late = static fn( $block_content, $block ) => 'core/paragraph' === $block['blockName'] ? $block_content . '<h2>Late heading</h2>' : $block_content;
+		add_filter( 'render_block', $late, 10, 2 );
+		$html = $this->render( $this->placed() . '<!-- wp:paragraph --><p>Body</p><!-- /wp:paragraph -->' );
+		remove_filter( 'render_block', $late, 10 );
+		$this->assertStringContainsString( 'href="#late-heading"', $html );
+		$this->assertStringContainsString( 'id="late-heading"', $html );
+	}
+
+	/**
+	 * An empty post with a list marker prints nothing.
+	 */
+	public function test_empty_post_with_marker_prints_nothing(): void {
+		$html = $this->render( $this->placed() );
+		$this->assertStringNotContainsString( '<nav', $html );
+		$this->assertStringNotContainsString( 'perftoc', $html );
+	}
 }
