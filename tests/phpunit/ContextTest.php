@@ -142,10 +142,23 @@ class ContextTest extends WP_UnitTestCase {
 		$this->assertFalse( $this->in_main_loop( get_permalink( $id ), fn() => Context::automatic() ) );
 	}
 
-	public function test_placed_list_prints_on_single_post_archive_and_rest() {
+	public function test_placed_list_prints_on_single_post_and_blog_index() {
 		$id = self::factory()->post->create();
 		$this->assertTrue( $this->in_main_loop( get_permalink( $id ), fn() => Context::placed() ) );
 		$this->assertTrue( $this->in_main_loop( home_url( '/' ), fn() => Context::placed() ) );
+	}
+
+	/**
+	 * A list placed by hand keeps printing in REST content (SPEC §6 rule 1, #8 Decisions). Runs in its own process
+	 * because REST_REQUEST cannot be unset once defined.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_placed_list_prints_on_rest_request() {
+		$id = self::factory()->post->create();
+		define( 'REST_REQUEST', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- WordPress's own constant, set to simulate REST.
+		$this->assertTrue( $this->in_main_loop( get_permalink( $id ), fn() => Context::placed() ) );
 	}
 
 	public function test_placed_list_is_off_in_feed_excerpt_and_behind_password() {
