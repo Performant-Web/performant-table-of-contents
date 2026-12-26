@@ -78,6 +78,17 @@ class SettingsTest extends WP_UnitTestCase {
 		$this->assertSame( 'Hi', Settings::sanitize( array( 'title' => '<b>Hi</b>' ) )['settings']['title'] );
 	}
 
+	public function test_empty_title_saves_empty_string() {
+		Settings::update( array( 'title' => '' ) );
+		$this->assertSame( '', Settings::get()['title'] );
+	}
+
+	public function test_no_levels_ticked_stores_default_and_reports_levels() {
+		$corrected = Settings::update( array( 'levels' => array() ) );
+		$this->assertSame( array( 2, 3, 4 ), Settings::get()['levels'] );
+		$this->assertContains( 'levels', $corrected );
+	}
+
 	public function test_update_stores_without_autoload() {
 		Settings::update( array( 'min_headings' => 4 ) );
 		$this->assertSame( 4, get_option( Settings::OPTION )['min_headings'] );
