@@ -255,7 +255,7 @@ v1 is done when every box is checked. Test files are in §12.
 | --- | --- | --- | --- |
 | 1 | `Plugin` | Boots the plugin, checks requirements (CORE C1) | — |
 | 2 | `Settings` | Typed settings with defaults and sanitising (CORE C2) | 1 |
-| 3 | `SettingsScreen` | The one submenu screen (CORE C3), including Copy diagnostics (CORE C8) | 2 |
+| 3 | `SettingsScreen`, `Diagnostics`, `SiteHealthInfo` | The one submenu screen (CORE C3); `Diagnostics` builds the Copy diagnostics text (CORE C8); `SiteHealthInfo` adds it to Site Health → Info | 2 |
 | 4 | `Context` | Decides if a list may print on this request: single item, main query, main content, not feed, REST, excerpt or admin | 2 |
 | 5 | `HeadingScanner` | Reads the HTML with `WP_HTML_Tag_Processor` and returns headings (level, text, id), skipping `perftoc-skip`, `nav`, `aside`, `header`, Query Loop and Post Template output; also returns every id on the page. Returns `Heading` value objects (level, text, id, index), a data shape, not a component | — |
 | 6 | `IdMaker` | Makes an id from text: letters and numbers, lower case, `-`, cut at 80, `section` fallback; adds a suffix for duplicates against every id on the page | — |

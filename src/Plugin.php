@@ -35,6 +35,7 @@ final class Plugin {
 			SettingsScreen::register();
 			PostOptOut::register();
 			PrivacyPolicy::register();
+			SiteHealthInfo::register();
 		}
 
 		Shortcode::register();
