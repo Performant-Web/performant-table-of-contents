@@ -36,16 +36,24 @@ class Settings {
 	 */
 	public static function defaults(): array {
 		return array(
-			'post_types'   => array(),
-			'position'     => 'before_first_heading',
-			'min_headings' => 3,
-			'levels'       => array( 2, 3, 4 ),
-			'ordered'      => false,
-			'title'        => null,
-			'collapsed'    => false,
-			'offset'       => 0,
-			'smooth'       => false,
-			'keep_data'    => false,
+			'post_types'       => array(),
+			'position'         => 'before_first_heading',
+			'min_headings'     => 3,
+			'levels'           => array( 2, 3, 4 ),
+			'ordered'          => false,
+			'title'            => null,
+			'collapsed'        => false,
+			'offset'           => 0,
+			'smooth'           => false,
+			'sub_headings'     => 'off',
+			'sticky'           => false,
+			'text_color'       => '',
+			'link_color'       => '',
+			'background_color' => '',
+			'border_color'     => '',
+			'max_width'        => '',
+			'font_size'        => '',
+			'keep_data'        => false,
 		);
 	}
 
@@ -213,6 +221,19 @@ class Settings {
 			case 'smooth':
 			case 'keep_data':
 				return self::result( self::to_bool( $value ), false );
+			case 'sub_headings':
+				$ok = in_array( $value, array( 'off', 'open', 'closed' ), true );
+				return $ok ? self::result( $value, false ) : null;
+			case 'sticky':
+				return self::result( Appearance::to_sticky( $value ), false );
+			case 'text_color':
+			case 'link_color':
+			case 'background_color':
+			case 'border_color':
+				return Appearance::clean_color( $value );
+			case 'max_width':
+			case 'font_size':
+				return Appearance::clean_length( $value );
 		}
 		return null;
 	}
