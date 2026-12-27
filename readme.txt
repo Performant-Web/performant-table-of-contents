@@ -3,7 +3,7 @@ Tags: table of contents, toc, headings, anchor links, block
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.1.0
+Stable tag: 0.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -80,7 +80,8 @@ No. The front end has no JavaScript. Collapsing the list uses the `<details>` el
 == Changelog ==
 
 = 0.2.0 =
-* In development.
+* Collapsible sub-headings, a list that stays in view, and design options, all without script.
+* A site upgraded from 0.1.0 keeps every setting as it was; the new settings start at their defaults, and Copy diagnostics lists them.
 * Block and shortcode attributes `subHeadings` (`off`, `open`, `closed`; the shortcode takes `subheadings`) and `sticky` (on or off) set the sub-headings and sticky list for one list. A value that is not valid leaves the site's setting in place for sub-headings and turns sticky off.
 
 = 0.1.0 =
