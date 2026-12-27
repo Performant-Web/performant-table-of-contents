@@ -60,6 +60,14 @@ class UpgradeTest extends WP_UnitTestCase {
 		);
 	}
 
+	/**
+	 * The raw autoload column of an option.
+	 *
+	 * "Off" has three spellings: WordPress 6.6+ writes `off` (or `auto-off`), older versions write `no`;
+	 * callers accept all three so the assertion holds across the PHPUnit matrix in CI.
+	 *
+	 * @param string $option Option name.
+	 */
 	private function autoload_of( string $option ): ?string {
 		global $wpdb;
 		return $wpdb->get_var( $wpdb->prepare( "SELECT autoload FROM {$wpdb->options} WHERE option_name = %s", $option ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
