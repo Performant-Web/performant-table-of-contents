@@ -5,7 +5,7 @@
 	var sprintf = wp.i18n.sprintf;
 	var _n = wp.i18n._n;
 	var useSelect = wp.data.useSelect;
-	var defaults = window.perftocEditor || { levels: [ 2, 3, 4 ], ordered: false, collapsed: false, title: null, max: 100 };
+	var defaults = window.perftocEditor || { levels: [ 2, 3, 4 ], ordered: false, collapsed: false, subHeadings: 'off', sticky: false, title: null, max: 100 };
 	var OTHER = [ 'core/html', 'core/shortcode', 'core/freeform' ];
 
 	function stripTags( html ) {
@@ -56,9 +56,20 @@
 		return roots;
 	}
 
-	function list( nodes, ordered ) {
+	/* mode: off, open or closed; the same <details> the front end prints for sub-headings. */
+	function list( nodes, ordered, mode ) {
 		return el( ordered ? 'ol' : 'ul', null, nodes.map( function ( n, i ) {
-			return el( 'li', { key: i }, el( 'span', null, n.text ), n.children.length ? list( n.children, ordered ) : null );
+			var kids = null;
+			if ( n.children.length ) {
+				kids = list( n.children, ordered, mode );
+				if ( mode === 'open' || mode === 'closed' ) {
+					kids = el( 'details', { className: 'perftoc-sub', open: mode === 'open' },
+						el( 'summary', null, sprintf( __( 'Sections under %s', 'performant-table-of-contents' ), n.text ) ),
+						kids
+					);
+				}
+			}
+			return el( 'li', { key: i }, el( 'span', null, n.text ), kids );
 		} ) );
 	}
 
@@ -68,6 +79,8 @@
 		var ordered = typeof a.ordered === 'boolean' ? a.ordered : defaults.ordered;
 		var collapsible = a.collapsible !== false;
 		var collapsed = typeof a.collapsed === 'boolean' ? a.collapsed : defaults.collapsed;
+		var subHeadings = [ 'off', 'open', 'closed' ].indexOf( a.subHeadings ) !== -1 ? a.subHeadings : defaults.subHeadings;
+		var sticky = typeof a.sticky === 'boolean' ? a.sticky : !! defaults.sticky;
 		var title = typeof a.title === 'string' ? a.title : ( defaults.title === null ? __( 'Contents', 'performant-table-of-contents' ) : defaults.title );
 
 		var blocks = useSelect( function ( select ) {
@@ -87,7 +100,7 @@
 			body = el( 'p', null, __( "No headings found in this content. Headings added by a page builder's own widgets may not appear", 'performant-table-of-contents' ) );
 		} else {
 			body = el( 'div', null,
-				list( nest( shown ), ordered ),
+				list( nest( shown ), ordered, subHeadings ),
 				total > defaults.max ? el( 'p', null, sprintf( _n( 'Only the first %d heading is listed.', 'Only the first %d headings are listed.', defaults.max, 'performant-table-of-contents' ), defaults.max ) ) : null
 			);
 		}
@@ -139,7 +152,23 @@
 						label: __( 'Start collapsed', 'performant-table-of-contents' ),
 						checked: collapsed,
 						onChange: function ( v ) { props.setAttributes( { collapsed: v } ); },
-					} ) : null
+					} ) : null,
+					el( C.SelectControl, {
+						label: __( 'Sub-headings', 'performant-table-of-contents' ),
+						value: subHeadings,
+						options: [
+							{ label: __( 'Off', 'performant-table-of-contents' ), value: 'off' },
+							{ label: __( 'Open to start', 'performant-table-of-contents' ), value: 'open' },
+							{ label: __( 'Closed to start', 'performant-table-of-contents' ), value: 'closed' },
+						],
+						onChange: function ( v ) { props.setAttributes( { subHeadings: v } ); },
+					} ),
+					el( C.ToggleControl, {
+						label: __( 'Keep the list in view while reading', 'performant-table-of-contents' ),
+						help: __( 'Stays in view only while its parent container is on screen; some themes stop this.', 'performant-table-of-contents' ),
+						checked: sticky,
+						onChange: function ( v ) { props.setAttributes( { sticky: v } ); },
+					} )
 				)
 			),
 			title ? el( 'p', { className: 'perftoc-editor-title' }, el( 'strong', null, title ) ) : null,
