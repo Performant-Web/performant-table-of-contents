@@ -35,6 +35,22 @@ test.describe( 'Settings screen', () => {
 		await expect( page.getByLabel( 'Minimum headings' ) ).toHaveValue( '2' );
 	} );
 
+	test( 'an administrator saves the sub-headings, keep-in-view and design options', async ( { page } ) => {
+		await page.goto( SCREEN );
+		await page.getByLabel( 'Closed to start' ).check();
+		await page.getByLabel( 'Keep the list in view while reading' ).check();
+		await page.getByLabel( 'Link colour' ).fill( '#0a5ca8' );
+		await page.getByLabel( 'Maximum width' ).fill( '640' );
+		await page.getByRole( 'button', { name: 'Save Changes' } ).click();
+		await expect( page.locator( '.notice-success' ) ).toBeVisible();
+
+		await page.reload();
+		await expect( page.getByLabel( 'Closed to start' ) ).toBeChecked();
+		await expect( page.getByLabel( 'Keep the list in view while reading' ) ).toBeChecked();
+		await expect( page.getByLabel( 'Link colour' ) ).toHaveValue( '#0a5ca8' );
+		await expect( page.getByLabel( 'Maximum width' ) ).toHaveValue( '640px' );
+	} );
+
 	test( 'a subscriber is refused the screen', async ( { browser, requestUtils } ) => {
 		// A leftover from a run that died would block the create, so remove it first.
 		wpCli( `user delete ${ SUBSCRIBER } --yes` );

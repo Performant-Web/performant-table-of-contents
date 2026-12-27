@@ -46,16 +46,24 @@ final class SettingsScreen {
 	 */
 	public static function labels(): array {
 		return array(
-			'post_types'   => __( 'Add automatically to', 'performant-table-of-contents' ),
-			'position'     => __( 'Position', 'performant-table-of-contents' ),
-			'min_headings' => __( 'Minimum headings', 'performant-table-of-contents' ),
-			'levels'       => __( 'Heading levels', 'performant-table-of-contents' ),
-			'ordered'      => __( 'List type', 'performant-table-of-contents' ),
-			'title'        => __( 'Title', 'performant-table-of-contents' ),
-			'collapsed'    => __( 'Start collapsed', 'performant-table-of-contents' ),
-			'offset'       => __( 'Offset for a sticky header', 'performant-table-of-contents' ),
-			'smooth'       => __( 'Smooth scrolling', 'performant-table-of-contents' ),
-			'keep_data'    => __( 'Keep data when the plugin is deleted', 'performant-table-of-contents' ),
+			'post_types'       => __( 'Add automatically to', 'performant-table-of-contents' ),
+			'position'         => __( 'Position', 'performant-table-of-contents' ),
+			'min_headings'     => __( 'Minimum headings', 'performant-table-of-contents' ),
+			'levels'           => __( 'Heading levels', 'performant-table-of-contents' ),
+			'ordered'          => __( 'List type', 'performant-table-of-contents' ),
+			'title'            => __( 'Title', 'performant-table-of-contents' ),
+			'collapsed'        => __( 'Start collapsed', 'performant-table-of-contents' ),
+			'offset'           => __( 'Offset for a sticky header', 'performant-table-of-contents' ),
+			'smooth'           => __( 'Smooth scrolling', 'performant-table-of-contents' ),
+			'sub_headings'     => __( 'Sub-headings', 'performant-table-of-contents' ),
+			'sticky'           => __( 'Keep the list in view while reading', 'performant-table-of-contents' ),
+			'text_color'       => __( 'Text colour', 'performant-table-of-contents' ),
+			'link_color'       => __( 'Link colour', 'performant-table-of-contents' ),
+			'background_color' => __( 'Background colour', 'performant-table-of-contents' ),
+			'border_color'     => __( 'Border colour', 'performant-table-of-contents' ),
+			'max_width'        => __( 'Maximum width', 'performant-table-of-contents' ),
+			'font_size'        => __( 'Font size', 'performant-table-of-contents' ),
+			'keep_data'        => __( 'Keep data when the plugin is deleted', 'performant-table-of-contents' ),
 		);
 	}
 
@@ -96,6 +104,15 @@ final class SettingsScreen {
 		}
 		check_admin_referer( self::NONCE );
 		$corrected = Settings::update( self::collect() );
+		return self::saved_notice( $corrected ) . self::contrast_notice();
+	}
+
+	/**
+	 * The "saved" or "corrected" notice.
+	 *
+	 * @param string[] $corrected Keys Settings changed.
+	 */
+	private static function saved_notice( array $corrected ): string {
 		if ( ! $corrected ) {
 			return '<div class="notice notice-success"><p>' . esc_html__( 'Settings saved.', 'performant-table-of-contents' ) . '</p></div>';
 		}
@@ -103,6 +120,23 @@ final class SettingsScreen {
 		$names  = implode( ', ', array_map( fn( string $key ): string => $labels[ $key ] ?? $key, $corrected ) );
 		/* translators: %s: comma separated field names. */
 		$text = sprintf( __( 'Some values were corrected: %s.', 'performant-table-of-contents' ), $names );
+		return '<div class="notice notice-warning"><p>' . esc_html( $text ) . '</p></div>';
+	}
+
+	/**
+	 * A warning when the saved text and background colours are hard to read together.
+	 */
+	private static function contrast_notice(): string {
+		$s = Settings::get();
+		if ( '' === $s['text_color'] || '' === $s['background_color'] ) {
+			return '';
+		}
+		$ratio = Appearance::contrast_ratio( $s['text_color'], $s['background_color'] );
+		if ( $ratio >= 4.5 ) {
+			return '';
+		}
+		/* translators: %s: the contrast ratio, such as 3.2. */
+		$text = sprintf( __( 'The text and background colours have a contrast of %s:1, under 4.5:1, so the list may be hard to read.', 'performant-table-of-contents' ), number_format_i18n( $ratio, 1 ) );
 		return '<div class="notice notice-warning"><p>' . esc_html( $text ) . '</p></div>';
 	}
 
@@ -118,10 +152,10 @@ final class SettingsScreen {
 			'levels'     => isset( $posted['levels'] ) ? (array) $posted['levels'] : array(),
 			'title'      => $posted['title'] ?? '',
 		);
-		foreach ( array( 'ordered', 'collapsed', 'smooth', 'keep_data' ) as $key ) {
+		foreach ( array( 'ordered', 'collapsed', 'smooth', 'sticky', 'keep_data' ) as $key ) {
 			$raw[ $key ] = isset( $posted[ $key ] ) && '' !== $posted[ $key ] && '0' !== $posted[ $key ];
 		}
-		foreach ( array( 'position', 'min_headings', 'offset' ) as $key ) {
+		foreach ( array( 'position', 'min_headings', 'offset', 'sub_headings', 'text_color', 'link_color', 'background_color', 'border_color', 'max_width', 'font_size' ) as $key ) {
 			if ( isset( $posted[ $key ] ) ) {
 				$raw[ $key ] = $posted[ $key ];
 			}
@@ -175,7 +209,45 @@ final class SettingsScreen {
 			. '<p class="description">' . esc_html__( 'Visitors who ask their browser for less motion still jump without animation.', 'performant-table-of-contents' ) . '</p>',
 			'smooth'
 		);
+		self::design_rows( $s );
 		self::row( $labels['keep_data'], self::single( 'keep_data', (bool) $s['keep_data'] ), 'keep_data' );
+	}
+
+	/**
+	 * The v0.2 rows: sub-headings, keep in view and the six design options.
+	 *
+	 * @param array<string,mixed> $s Current settings.
+	 */
+	private static function design_rows( array $s ): void {
+		$labels = self::labels();
+		$modes  = array(
+			'off'    => __( 'Off', 'performant-table-of-contents' ),
+			'open'   => __( 'Open to start', 'performant-table-of-contents' ),
+			'closed' => __( 'Closed to start', 'performant-table-of-contents' ),
+		);
+		self::row( $labels['sub_headings'], self::choices( 'radio', 'sub_headings', $labels['sub_headings'], $modes, array( (string) $s['sub_headings'] ) ) );
+		self::row(
+			$labels['sticky'],
+			self::single( 'sticky', (bool) $s['sticky'] )
+			. '<p class="description">' . esc_html__( 'Stays in view only while its parent container is on screen; some themes stop this.', 'performant-table-of-contents' ) . '</p>',
+			'sticky'
+		);
+		$colour_note = esc_html__( "A hex colour such as #0a5ca8. Leave empty to use the theme's.", 'performant-table-of-contents' );
+		foreach ( array( 'text_color', 'link_color', 'background_color', 'border_color' ) as $key ) {
+			self::row(
+				$labels[ $key ],
+				self::input( 'text', $key, (string) $s[ $key ], 'class="small-text" maxlength="7"' ) . ( 'text_color' === $key ? '<p class="description">' . $colour_note . '</p>' : '' ),
+				$key
+			);
+		}
+		$size_note = esc_html__( "A number with px, rem, em or %. Leave empty to use the theme's.", 'performant-table-of-contents' );
+		foreach ( array( 'max_width', 'font_size' ) as $key ) {
+			self::row(
+				$labels[ $key ],
+				self::input( 'text', $key, (string) $s[ $key ], 'class="small-text"' ) . ( 'max_width' === $key ? '<p class="description">' . $size_note . '</p>' : '' ),
+				$key
+			);
+		}
 	}
 
 	/**

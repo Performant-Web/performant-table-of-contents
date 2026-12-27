@@ -79,6 +79,68 @@ class SettingsScreenTest extends WP_UnitTestCase {
 		$this->assertMatchesRegularExpression( '/value="2" checked/', $html );
 		$this->assertDoesNotMatchRegularExpression( '/value="5" checked/', $html );
 		$this->assertStringNotContainsString( 'name="perftoc[post_types][]" value="attachment"', $html );
+		foreach ( array( 'sub_headings', 'sticky', 'text_color', 'link_color', 'background_color', 'border_color', 'max_width', 'font_size' ) as $key ) {
+			$this->assertStringContainsString( 'perftoc[' . $key . ']', $html, $key );
+		}
+		$this->assertMatchesRegularExpression( '/value="off" checked/', $html );
+		$this->assertDoesNotMatchRegularExpression( '/id="perftoc-sticky"[^>]* checked/', $html );
+		$this->assertMatchesRegularExpression( '/id="perftoc-link_color" name="perftoc\[link_color\]" value=""/', $html );
+		$this->assertStringContainsString( 'Stays in view only while its parent container is on screen; some themes stop this.', $html );
+	}
+
+	/**
+	 * Bad design values are cleared and named.
+	 */
+	public function test_bad_design_values_are_named(): void {
+		$this->login( 'administrator' );
+		$html = $this->render(
+			array(
+				'levels'     => array( '2' ),
+				'link_color' => 'red',
+				'max_width'  => '-5',
+			)
+		);
+		$this->assertStringContainsString( 'Link colour', $html );
+		$this->assertStringContainsString( 'Maximum width', $html );
+		$this->assertSame( '', get_option( Settings::OPTION )['link_color'] );
+		$this->assertSame( '', get_option( Settings::OPTION )['max_width'] );
+	}
+
+	/**
+	 * Low contrast is kept but warned about; good contrast is silent.
+	 */
+	public function test_low_contrast_warns(): void {
+		$this->login( 'administrator' );
+		$html = $this->render(
+			array(
+				'levels'           => array( '2' ),
+				'text_color'       => '#777777',
+				'background_color' => '#ffffff',
+			)
+		);
+		$this->assertStringContainsString( 'under 4.5:1', $html );
+		$this->assertSame( '#777777', get_option( Settings::OPTION )['text_color'] );
+		$html = $this->render(
+			array(
+				'levels'           => array( '2' ),
+				'text_color'       => '#000000',
+				'background_color' => '#ffffff',
+			)
+		);
+		$this->assertStringNotContainsString( 'under 4.5:1', $html );
+	}
+
+	/**
+	 * An editor cannot save a colour.
+	 */
+	public function test_editor_cannot_save_colour(): void {
+		$this->login( 'editor' );
+		$this->expectException( \WPDieException::class );
+		try {
+			$this->render( array( 'link_color' => '#0a5ca8' ) );
+		} finally {
+			$this->assertFalse( get_option( Settings::OPTION ) );
+		}
 	}
 
 	/**
