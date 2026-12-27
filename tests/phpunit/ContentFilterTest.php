@@ -208,6 +208,19 @@ class ContentFilterTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * F10 line 6 (#74): a later list is never sticky, even when the first list is not.
+	 */
+	public function test_later_list_never_sticky_when_first_is_not(): void {
+		\Performant\TableOfContents\Settings::update( array_merge( \Performant\TableOfContents\Settings::get(), array( 'sticky' => false ) ) );
+		$html = $this->render( $this->placed() . self::BODY . Shortcode::marker( 'placed', array( 'sticky' => true ) ) );
+
+		preg_match_all( '#<nav class="([^"]*)"#', $html, $navs );
+		$this->assertCount( 2, $navs[1], 'two lists print' );
+		$this->assertStringNotContainsString( 'perftoc-sticky', $navs[1][0], 'first list is not sticky' );
+		$this->assertStringNotContainsString( 'perftoc-sticky', $navs[1][1], 'later list is never sticky' );
+	}
+
+	/**
 	 * SPEC §10: no list, no style work.
 	 */
 	public function test_no_marker_does_not_call_inline_style_filter(): void {
