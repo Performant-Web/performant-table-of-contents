@@ -42,11 +42,13 @@ class Block {
 	public function editor_defaults(): void {
 		$settings = Settings::get();
 		$data     = array(
-			'levels'    => array_values( array_map( 'intval', (array) $settings['levels'] ) ),
-			'ordered'   => (bool) $settings['ordered'],
-			'collapsed' => (bool) $settings['collapsed'],
-			'title'     => null === $settings['title'] ? null : (string) $settings['title'],
-			'max'       => max( 1, (int) apply_filters( 'perftoc_max_headings', 100 ) ),
+			'levels'      => array_values( array_map( 'intval', (array) $settings['levels'] ) ),
+			'ordered'     => (bool) $settings['ordered'],
+			'collapsed'   => (bool) $settings['collapsed'],
+			'subHeadings' => (string) $settings['sub_headings'],
+			'sticky'      => (bool) $settings['sticky'],
+			'title'       => null === $settings['title'] ? null : (string) $settings['title'],
+			'max'         => max( 1, (int) apply_filters( 'perftoc_max_headings', 100 ) ),
 		);
 		wp_add_inline_script(
 			'performant-table-of-contents-toc-editor-script',

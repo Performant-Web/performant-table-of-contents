@@ -133,6 +133,32 @@ class BlockRenderTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'perftocEditor', $js );
 		$this->assertStringContainsString( '"max":7', $js );
 		$this->assertStringContainsString( '"levels":[2,3,4]', $js );
+		$this->assertStringContainsString( '"subHeadings":"off"', $js );
+		$this->assertStringContainsString( '"sticky":false', $js );
+	}
+
+	/**
+	 * The site's sub-headings and sticky settings reach the editor.
+	 */
+	public function test_editor_defaults_carry_site_subheadings_and_sticky(): void {
+		update_option(
+			'perftoc_settings',
+			array_merge(
+				(array) get_option( 'perftoc_settings', array() ),
+				array(
+					'sub_headings' => 'closed',
+					'sticky'       => true,
+				)
+			)
+		);
+		Settings::reset();
+		wp_scripts()->add_data( 'performant-table-of-contents-toc-editor-script', 'before', array() );
+		do_action( 'enqueue_block_editor_assets' );
+		$js = implode( '', wp_scripts()->get_data( 'performant-table-of-contents-toc-editor-script', 'before' ) );
+		$this->assertStringContainsString( '"subHeadings":"closed"', $js );
+		$this->assertStringContainsString( '"sticky":true', $js );
+		delete_option( Settings::OPTION );
+		Settings::reset();
 	}
 
 	/**
