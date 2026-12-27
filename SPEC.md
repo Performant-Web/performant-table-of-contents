@@ -318,13 +318,13 @@ v1 is done when every box is checked. Test files are in §12.
 | --- | --- | --- |
 | Front-end page with no list (plugin active vs inactive) | +0 queries, 0 bytes of our code, no script, no style (PR gate) | QUALITY.md §5 |
 | The home page, an archive, a feed, a search page (auto-insert on) | +0 queries and the same HTML as with the plugin off (PR gate) | QUALITY.md §5, F2 test |
-| A single page that shows a list | +0 queries (settings are read from the one autoloaded-off option the request already loads once; post meta is already in the cache); 0 script; ≤ 1.5 KB of inline style; the list's own HTML. Time to scan a 100 KB page: recorded and judged nightly, not a PR gate | QUALITY.md §5; nightly on the large fixture |
+| A single page that shows a list | +1 query (the `perftoc_settings` read; the option is autoload off, CORE C2 and STANDARDS §3: autoload only small values read on most requests, and settings are read only on pages that may show a list; post meta is already in the cache); 0 script; ≤ 1.5 KB of inline style; the list's own HTML. Time to scan a 100 KB page: recorded and judged nightly, not a PR gate | QUALITY.md §5; nightly on the large fixture |
 | Layout shift | 0 added: the list is in the HTML as sent (a Playwright test reads `layout-shift` entries on a page with a list, active vs inactive) | QUALITY.md §5 |
 | Saving a post (IdWriter) | +0 queries beyond the save itself; one scan of the content | test on the save request |
 | Work per page | at most 100 listed headings (filter); content scanned once, never in a loop over posts | F1 test |
 | Our admin screen | ≤ 3 queries on the small fixture | QUALITY.md §5 |
 | Background work | none | — |
-| **v0.2** Page with a list, all v0.2 options on | +0 queries (same option); 0 script; inline style ≤ 2.5 KB with every design option set and sticky on, ≤ 1.5 KB when none is set (as v0.1); the nested `<details>` add markup only for items with children | QUALITY.md §5; F9, F10, F11 tests |
+| **v0.2** Page with a list, all v0.2 options on | +1 query (the same `perftoc_settings` read as v0.1); 0 script; inline style ≤ 2.5 KB with every design option set and sticky on, ≤ 1.5 KB when none is set (as v0.1); the nested `<details>` add markup only for items with children | QUALITY.md §5; F9, F10, F11 tests |
 | **v0.2** Page with no list; home, archive, feed, search | unchanged from the rows above: +0 queries, 0 bytes of our code | PR gate, as v0.1 |
 | **v0.2** Layout shift | 0 added with sticky on and sub-headings closed or open | Playwright `no-layout-shift.spec` run with the v0.2 options on |
 | **v0.2** `Appearance` and `SubListRenderer` | run only when a list is printed; nothing in the settings read beyond the one option | `AppearanceTest` (no work when no list) |
