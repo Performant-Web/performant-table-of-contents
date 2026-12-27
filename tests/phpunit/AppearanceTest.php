@@ -80,4 +80,15 @@ class AppearanceTest extends WP_UnitTestCase {
 		$this->assertEqualsWithDelta( 21, Appearance::contrast_ratio( '#000000', '#ffffff' ), 0.01 );
 		$this->assertLessThan( 4.5, Appearance::contrast_ratio( '#777777', '#ffffff' ) );
 	}
+
+	public function test_link_color_reaches_the_printed_style() {
+		Settings::update( array_merge( Settings::get(), array( 'link_color' => '#0a5ca8' ) ) );
+		$id = self::factory()->post->create( array( 'post_content' => \Performant\TableOfContents\Shortcode::marker( 'placed', array( 'title' => 'Mine' ) ) . '<h2>A</h2>' ) );
+		$this->go_to( get_permalink( $id ) );
+		setup_postdata( get_post( $id ) );
+		$html = apply_filters( 'the_content', get_post( $id )->post_content ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core hook.
+
+		$this->assertStringContainsString( '--perftoc-link:#0a5ca8', $html );
+		$this->assertStringContainsString( 'Mine', $html );
+	}
 }

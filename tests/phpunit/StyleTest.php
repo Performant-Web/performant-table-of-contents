@@ -8,6 +8,7 @@
 namespace Performant\TableOfContents\Tests;
 
 use Performant\TableOfContents\ListRenderer;
+use Performant\TableOfContents\Settings;
 use WP_UnitTestCase;
 
 /**
@@ -40,5 +41,41 @@ class StyleTest extends WP_UnitTestCase {
 		$this->assertLessThanOrEqual( 1536, strlen( $css ) );
 		$this->assertStringNotContainsString( '<script', $css );
 		$this->assertStringContainsString( '.perftoc-sr', $css );
+	}
+
+	public function test_defaults_equal_v01_string(): void {
+		$this->assertSame(
+			'<style data-perftoc-style>.perftoc-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}</style>',
+			( new ListRenderer() )->style( Settings::defaults() )
+		);
+	}
+
+	public function test_all_options_stay_small(): void {
+		$css = ( new ListRenderer() )->style(
+			array(
+				'offset'           => 80,
+				'smooth'           => true,
+				'sticky'           => true,
+				'text_color'       => '#aabbcc',
+				'link_color'       => '#aabbcc',
+				'background_color' => '#aabbcc',
+				'border_color'     => '#aabbcc',
+				'max_width'        => '9999.999rem',
+				'font_size'        => '9999.999rem',
+			)
+		);
+
+		$this->assertLessThanOrEqual( 2560, strlen( $css ) );
+		$this->assertStringContainsString( 'top:80px', $css );
+	}
+
+	public function test_filter_cannot_break_out(): void {
+		$cb  = static fn() => 'x</style><script>';
+		add_filter( 'perftoc_inline_style', $cb );
+		$css = ( new ListRenderer() )->style( array() );
+		remove_filter( 'perftoc_inline_style', $cb );
+
+		$this->assertStringNotContainsString( '<script', $css );
+		$this->assertSame( 1, substr_count( $css, '</style>' ) );
 	}
 }
