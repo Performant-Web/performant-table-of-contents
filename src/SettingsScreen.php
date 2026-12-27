@@ -10,7 +10,7 @@ namespace Performant\TableOfContents;
 // phpcs:disable WordPress.Security.NonceVerification.Missing -- save() runs check_admin_referer() before it reads $_POST.
 
 /**
- * Reads and saves Settings with native WordPress markup: no script, no style, no assets (SPEC §9 component 3).
+ * Reads and saves Settings with native WordPress markup: no style, and one small script for Copy diagnostics (SPEC §9 component 3).
  * Posts back to itself instead of options.php, because Settings::update() returns the corrected keys we name.
  */
 final class SettingsScreen {
@@ -20,17 +20,37 @@ final class SettingsScreen {
 	private const FIELD = 'perftoc';
 
 	/**
-	 * Hook the menu entry (admin only).
+	 * The screen's hook suffix, set by add_menu().
+	 *
+	 * @var string|false
+	 */
+	private static $hook = false;
+
+	/**
+	 * Hook the menu entry and the copy script (admin only).
 	 */
 	public static function register(): void {
 		add_action( 'admin_menu', array( self::class, 'add_menu' ) );
+		add_action( 'admin_enqueue_scripts', array( self::class, 'enqueue' ) );
+	}
+
+	/**
+	 * Load the copy script on our screen only.
+	 *
+	 * @param string $hook_suffix The admin page being loaded.
+	 */
+	public static function enqueue( $hook_suffix ): void {
+		if ( false === self::$hook || self::$hook !== $hook_suffix ) {
+			return;
+		}
+		wp_enqueue_script( 'perftoc-copy-diagnostics', plugins_url( 'assets/admin/copy-diagnostics.js', PERFTOC_FILE ), array(), PERFTOC_VERSION, true );
 	}
 
 	/**
 	 * Add the one submenu under Settings.
 	 */
 	public static function add_menu(): void {
-		add_options_page(
+		self::$hook = add_options_page(
 			__( 'Table of Contents', 'performant-table-of-contents' ),
 			__( 'Table of Contents', 'performant-table-of-contents' ),
 			'manage_options',
@@ -91,7 +111,23 @@ final class SettingsScreen {
 				</table>
 				<?php submit_button(); ?>
 			</form>
+			<?php self::diagnostics(); ?>
 		</div>
+		<?php
+	}
+
+	/**
+	 * The Diagnostics section: a read-only box, and a button that needs script.
+	 */
+	private static function diagnostics(): void {
+		?>
+		<h2><?php esc_html_e( 'Diagnostics', 'performant-table-of-contents' ); ?></h2>
+		<p><label for="perftoc-diagnostics"><?php esc_html_e( 'Paste this into a support request. It has no post content, URLs or user details.', 'performant-table-of-contents' ); ?></label></p>
+		<textarea id="perftoc-diagnostics" class="large-text code" rows="12" readonly><?php echo esc_textarea( Diagnostics::text() ); ?></textarea>
+		<p class="hide-if-no-js">
+			<button type="button" class="button" id="perftoc-copy-diagnostics"><?php esc_html_e( 'Copy diagnostics', 'performant-table-of-contents' ); ?></button>
+			<span id="perftoc-copy-status" role="status" aria-live="polite" data-done="<?php echo esc_attr__( 'Copied.', 'performant-table-of-contents' ); ?>"></span>
+		</p>
 		<?php
 	}
 

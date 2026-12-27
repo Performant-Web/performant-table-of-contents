@@ -150,6 +150,9 @@ class SettingsScreenTest extends WP_UnitTestCase {
 		global $wpdb;
 		$this->login( 'administrator' );
 		Settings::reset();
+		// A real admin request has these warm already (Lifecycle::upgrade reads the version, core loads the theme).
+		get_option( \Performant\TableOfContents\Lifecycle::VERSION_OPTION );
+		wp_get_theme();
 		$before = $wpdb->num_queries;
 		$this->render();
 		$this->assertLessThanOrEqual( 3, $wpdb->num_queries - $before );
