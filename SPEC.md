@@ -7,7 +7,7 @@
 | Slug | `performant-table-of-contents` (free on WordPress.org: yes, checked 2026-12-25: the plugin URL redirects to search; recheck before the repo is created) |
 | Status | approved 2026-12-25 |
 | Category | search-growth |
-| Last updated | 2026-12-25 |
+| Last updated | 2026-12-26 (v0.2 added; v0.1 text unchanged) |
 | Minimum versions | WordPress 6.8, PHP 8.0 (factory `research/PRODUCTION_PROFILE.md`) |
 | Research | factory `research/performant-table-of-contents.md` (figures of 2026-12-25) |
 | Taste and defaults | factory [`design-guidance.md`](https://github.com/Performant-Web/factory/blob/main/design-guidance.md) |
@@ -71,6 +71,9 @@ Public facts only, from the WordPress.org API and each plugin's short descriptio
 | Design options (listed as paid) | later; v0.1 has no colour or font options, the list takes the theme's | §7 |
 | Reading time (listed as paid) | not doing | not about the contents list |
 | Shortcode (not confirmed from their description) | v0.1 (`[perftoc]`), so classic content can place the list | F1 |
+| Collapsible sub-headings (listed as paid): the markup route | **v0.2**, with nested `<details>`, no script | F9 |
+| Fixed / sticky list (listed as paid): the style route | **v0.2**, with CSS `position: sticky`, no script; a list that stays on screen outside the content is not part of v0.2 | F10 |
+| Design options (listed as paid): colours, width, font size | **v0.2**, a few validated settings printed as CSS variables in the one inline style; none set means the theme's look | F11 |
 
 ## 5. Search keywords
 
@@ -113,6 +116,21 @@ What v0.1 does, all of it free: the free tier does the basic job completely (STA
 | WP-CLI command to write ids into posts already published | later |
 | Sticky list, highlight of the heading being read, collapsing of sub-headings | later (need script; if built, loaded only on pages that use them) |
 | Design options (colours, fonts, widths), Elementor and other builders' own widgets | later |
+
+**v0.2 scope** (**v0.2**, all of it free, drafted 2026-12-26 from the "later" lines above; it needs the owner's approval before it is built). It keeps every §6 rule, so it adds no script, no outside request and no new personal data. v0.2 issues do not wait for a v0.1 release.
+
+| Capability | In v0.2 |
+| --- | --- |
+| Collapsing of sub-headings with nested `<details>`, no script; open or closed to start | **v0.2** (F9) |
+| Sticky list with CSS `position: sticky`, no script, kept below the sticky-header offset | **v0.2** (F10) |
+| Design options: text, link, background and border colours, maximum width, font size; all optional, none set = the theme's | **v0.2** (F11) |
+| Settings screen and Copy diagnostics carry the v0.2 settings | **v0.2** (F12) |
+
+**Later lines that stay later, and why** (§6 rule 3 or a dependency; each is listed for the owner's decision, not scheduled):
+- **WP-CLI command to write ids into posts already published.** It edits many posts at once, which is a bulk change of the owner's content.
+- **Highlight of the heading being read.** CSS alone cannot know which heading is on screen; it needs script (§6 rule 3).
+- **Sticky list that stays on screen outside the content, and sub-heading collapse that follows scrolling.** Both need script.
+- **Elementor and other builders' own widgets.** Each needs that builder's own interface, which this file does not describe (see §15).
 
 **Not doing (v1), and why:**
 - **Headings drawn by a page builder after `the_content`** (the builder prints them itself, from its own data, without passing them through `the_content`). The list cannot see them; the block says so in the editor (F6).
@@ -189,6 +207,46 @@ v1 is done when every box is checked. Test files are in §12.
    - [ ] Given the plugin is deactivated, when pages are viewed, then no list prints, and the heading ids stay as they are.
    - [ ] Given the plugin is deleted and "keep data" is not ticked, when the leftover scan runs, then no `perftoc_` option or post meta remains.
 
+**v0.2 flows** (**v0.2**; they continue the numbering and add no script, outside request or personal data).
+
+9. **F9 (v0.2): Collapse sub-headings with no script.** In the list, an item that has children can be opened and closed. Setting and block attribute "Sub-headings": off (default), open, or closed to start. Component: `SubListRenderer`.
+   - [ ] Given "Sub-headings" off (the default), when viewed, then the HTML is the same as in v0.1 (no nested `<details>`).
+   - [ ] Given "Sub-headings" set to closed and H2 "Setup" with H3 "Install", when viewed, then the item for "Setup" is a link followed by a `<details>` (closed) whose `<summary>` has the accessible name "Sections under Setup", and "Install" is inside it; an item with no children has no `<details>`.
+   - [ ] Given "open", when viewed, then each `<details>` has `open`.
+   - [ ] Given a closed sub-list, when a visitor opens the page with `#install` in the address, then the heading itself is shown and scrolled to (only the list's links are folded), and no script is on the page.
+   - [ ] Given a keyboard, when Tab and Enter or Space are used on the summary, then it opens and closes, and the link inside the list item is still reachable and works.
+   - [ ] Given the list has no item with children (all H2), when viewed with "Sub-headings" on, then the HTML has no `<details>` for sub-headings.
+   - [ ] Given the whole list is collapsed with `<details>` (F4), when "Sub-headings" is on, then the sub-list `<details>` is nested inside the list's `<details>`, and the first is not opened by opening the second.
+   - [ ] Given a user who can edit the post but not `manage_options`, when they set the block's "Sub-headings", then it is saved with the block; they cannot change the site's default.
+   - [ ] Empty state: given a post with one heading and a minimum of 2, nothing prints (F6). Error state: given an unknown value for the attribute (`"sideways"`), when rendered, then the setting's default is used and no notice appears.
+
+10. **F10 (v0.2): Sticky list with CSS only.** Setting and block attribute "Keep the list in view while reading": off (default), on. When on, the list is printed with `position: sticky`, `top` equal to the offset of F5 (0 if none), a `max-height` of 80% of the viewport and its own vertical scroll if it is longer. Component: `Appearance`.
+   - [ ] Given sticky off (the default), when viewed, then no `position: sticky` rule is printed.
+   - [ ] Given sticky on and an offset of 80 px, when viewed, then the list's rule has `top: 80px`, `max-height: 80vh` and `overflow-y: auto`.
+   - [ ] Given sticky on, when the page is loaded, then there is no script on the page and zero layout-shift entries are added (§10).
+   - [ ] Given sticky on and the list inside a collapsed `<details>` (F4), when viewed, then the sticky rule applies to the outer element only.
+   - [ ] Given a page with no list, when viewed, then none of this style is printed (as F5).
+   - [ ] Given two lists on one page and sticky on, when viewed, then only the first is sticky, so two lists never cover one another.
+   - [ ] Permission state: sticky as a site setting needs `manage_options`; as a block attribute it is saved for a user who can edit the post. Error state: a value that is not on or off is read as off.
+   - [ ] Note in the block's sidebar and the settings screen: "Stays in view only while its parent container is on screen; some themes stop this." (see §15, question 5).
+
+11. **F11 (v0.2): Design options.** Settings: text colour, link colour, background colour, border colour, maximum width, font size. Each is optional; empty means the theme's. They are site settings only, set by an administrator, and are printed as CSS variables in the one inline style (§6 rule 3). Component: `Appearance`.
+   - [ ] Given no design option set (the default), when viewed, then the inline style is the v0.1 style byte for byte: no variable, no extra rule.
+   - [ ] Given a link colour `#0a5ca8`, when viewed, then the style has `--perftoc-link: #0a5ca8` and the list's links use `var(--perftoc-link, inherit)`; elements outside the list do not change.
+   - [ ] Given a colour that is not a hex value (`red`, `url(x)`, `#12`), when saved, then it is corrected to empty and the screen says so; no raw text from the setting is ever printed as CSS.
+   - [ ] Given a width of `640px`, `80%` or `40rem`, when saved, then it is kept; given `640` with no unit, then `px` is assumed; given a negative or non-numeric value, then it is corrected to empty. The same holds for font size, in `px`, `rem`, `em` or `%`.
+   - [ ] Given a text colour and background colour whose contrast is under 4.5:1, when saved, then the value is kept and the screen shows a warning that the list may be hard to read (the owner decides).
+   - [ ] Given an editor (no `manage_options`), when posting design options, then the request is refused and nothing is saved.
+   - [ ] Given design options set, when a page has no list, then none of the style is printed.
+   - [ ] Given a block with its own title and levels, when design options are set, then the block uses the same design (the block carries no design attribute).
+
+12. **F12 (v0.2): Settings and diagnostics for v0.2.** Same screen as F7, same component.
+   - [ ] Given an administrator, when opening Settings → Table of Contents, then the screen also shows: sub-headings (off, open, closed), keep the list in view (default off), and the six design options (default empty), with no new submenu.
+   - [ ] Given invalid values, when saved, then each is corrected to the nearest allowed value and the screen says so (as F7).
+   - [ ] Given the Copy diagnostics button, when pressed, then the block also contains the v0.2 settings and still no post content or user data.
+   - [ ] Given a site upgraded from v0.1, when the upgrade has run, then the v0.2 settings have their defaults, every v0.1 setting is as it was, and the front end looks as before (F9 and F10 off, no design option).
+   - [ ] Given the plugin is deleted and "keep data" is not ticked, when the leftover scan runs, then nothing from v0.2 remains (F8): it adds no option, so the one `perftoc_settings` option is the only one.
+
 ## 9. Design
 
 - **Components** (one job each):
@@ -213,11 +271,21 @@ v1 is done when every box is checked. Test files are in §12.
 | 16 | `Lifecycle` | Activation check, versioned idempotent migrations, uninstall registry (CORE C12) | 1 |
 | 17 | `PrivacyPolicy` | Registers the privacy-policy suggestion text on `admin_init` (§13); no exporter or eraser (admin only) | 1 |
 
+**v0.2 components** (**v0.2**; continue the numbering above):
+
+| # | Component | Responsibility | Depends on |
+| --- | --- | --- | --- |
+| 18 | `Appearance` (v0.2) | Reads the design options and the sticky choice, checks each (hex colour, number with `px`/`rem`/`em`/`%`), and returns the CSS variables and rules that `ListRenderer` adds to its one inline style; returns nothing when none is set | 2 |
+| 19 | `SubListRenderer` (v0.2) | Prints the nested sub-lists inside `<details>` with an accessible summary name; falls back to the v0.1 markup when "Sub-headings" is off | 8, 9 |
+
+`ListRenderer` (row 9) calls both and prints the result with the existing escaping; the block and shortcode pass the new attributes through `Block` (row 10) and `Shortcode` (row 11), and `SettingsScreen` (row 3) shows the new settings. No v0.1 row changes its job.
+
 - **Data:** options only; no custom tables, no transients. One post meta (`_perftoc_off`) for the opt-out.
 
 | Setting / stored data | Where stored | Default | Removed on uninstall? |
 | --- | --- | --- | --- |
 | Settings (one array: post types, position, minimum headings, levels, list type, title, start collapsed, offset, smooth scrolling, keep data) | option `perftoc_settings`, autoload off | post types none; position before first heading; minimum 3; H2–H4; ordered off (bulleted); title "Contents"; collapsed off; offset 0; smooth off | yes, unless "keep data" |
+| **v0.2** settings (sub-headings, sticky, six design options), added to the same array | option `perftoc_settings` (no new option, no new meta) | sub-headings off; sticky off; design options empty | yes, unless "keep data" (with the rest of the array) |
 | Schema version | option `perftoc_db_version`, autoload off | current | yes |
 | Opt-out for one post | post meta `_perftoc_off` | absent | yes, unless "keep data" |
 | Heading ids written into content | the post's own content (`id` attribute on the heading) | — | **no**: they are ordinary content (§14) |
@@ -239,6 +307,10 @@ v1 is done when every box is checked. Test files are in §12.
 | `src/Lifecycle*`, `uninstall.php` | F8 | administrator |
 | `src/PrivacyPolicy*` | — (Settings → Privacy → Policy Guide) | administrator |
 | `src/Plugin*` | all | administrator |
+| `src/Appearance*` (v0.2) | F10, F11, F12 | administrator, editor (refused for site settings), a logged-out visitor |
+| `src/SubListRenderer*` (v0.2) | F9 | editor, a logged-out visitor |
+
+**v0.2 hook** (**v0.2**; public API like the others): `perftoc_inline_style` filters the finished inline style text; it is escaped again after the filter. Block attributes added: `subHeadings` (`off`, `open`, `closed`) and `sticky` (boolean); the saved markup does not change (dynamic block).
 
 ## 10. Performance budget
 
@@ -252,6 +324,10 @@ v1 is done when every box is checked. Test files are in §12.
 | Work per page | at most 100 listed headings (filter); content scanned once, never in a loop over posts | F1 test |
 | Our admin screen | ≤ 3 queries on the small fixture | QUALITY.md §5 |
 | Background work | none | — |
+| **v0.2** Page with a list, all v0.2 options on | +0 queries (same option); 0 script; inline style ≤ 2.5 KB with every design option set and sticky on, ≤ 1.5 KB when none is set (as v0.1); the nested `<details>` add markup only for items with children | QUALITY.md §5; F9, F10, F11 tests |
+| **v0.2** Page with no list; home, archive, feed, search | unchanged from the rows above: +0 queries, 0 bytes of our code | PR gate, as v0.1 |
+| **v0.2** Layout shift | 0 added with sticky on and sub-headings closed or open | Playwright `no-layout-shift.spec` run with the v0.2 options on |
+| **v0.2** `Appearance` and `SubListRenderer` | run only when a list is printed; nothing in the settings read beyond the one option | `AppearanceTest` (no work when no list) |
 
 ## 11. Compatibility
 
@@ -278,6 +354,10 @@ v1 is done when every box is checked. Test files are in §12.
 | F6 | PHPUnit `HeadingScannerTest` with reusable block, shortcode, Query Loop, nav and aside fixtures | Each F6 line passes |
 | F7 | PHPUnit `SettingsTest` (capability, sanitising); Playwright `settings.spec` | Each F7 line passes; subscriber and logged-out requests are refused |
 | F8 | Org suite: leftover scan after uninstall | No `perftoc_` option or meta remains; content unchanged |
+| F9 (v0.2) | PHPUnit `SubListRendererTest` (off, open, closed, no children, nested in F4, bad value); Playwright `sub-collapse.spec` | Each F9 line passes; the summary opens by keyboard with scripting off |
+| F10 (v0.2) | PHPUnit `AppearanceTest` (sticky rule, offset, only the first list, none when no list); Playwright `sticky.spec`, `no-layout-shift.spec` with sticky on | Each F10 line passes; the list stays in view in the block theme and one classic theme fixture; zero layout-shift entries |
+| F11 (v0.2) | PHPUnit `AppearanceTest` (every accepted and refused value, byte-identical style when none is set, contrast warning); Playwright `appearance.spec` | Each F11 line passes; no raw setting text reaches the page; the editor request is refused |
+| F12 (v0.2) | PHPUnit `SettingsTest` and `UpgradeTest` (v0.1 → v0.2 defaults), `DiagnosticsTest`; Playwright `settings.spec` | Each F12 line passes; the org leftover scan finds nothing |
 | STANDARDS N1, N2, N4 | Org pain suite | No notice or menu outside our screen; no outside request |
 | STANDARDS N8 | PHPUnit, large fixture | A 5,000-heading page lists 100 and finishes in the nightly budget |
 
@@ -305,6 +385,10 @@ Edge cases to test: an empty post; headings only inside a block that renders lat
 2. **Does `scroll-margin-top` cover enough sticky headers?** It covers a fixed-height header. A header that changes height on scroll may still cover a heading. The developer checks it in a block theme and one popular classic theme; if the offset isn't enough, the readme says what to do. Resolved by the developer.
 3. **Priority of `ContentFilter`.** It must run after blocks, shortcodes and `wptexturize` have produced the HTML, and after plugins that add ids. The developer picks and tests the priority against Yoast SEO, Elementor and a cache plugin and records the number. Resolved by the developer: priority 100 (`ContentFilter::PRIORITY`), after blocks (9), wptexturize/wpautop (10), shortcodes (11) and `wp_filter_content_tags` (12). Simulated in `ConflictTest` (an id-adding filter before and after priority 100, builder markup, a cache); the named plugins are tried at the release gate.
 4. **A paginated post** (`<!--nextpage-->`): v0.1 lists the headings of the page being shown only (F6). The developer confirms `the_content` is called per page and that a list on page 2 does not link to a heading on page 1. Resolved by the developer: `the_content` gets only the page shown, so the list holds that page's headings (`ContentFilterTest::test_paginated_post`).
+
+5. **(v0.2) Sticky inside the theme.** `position: sticky` works only while the list's parent is on screen and no ancestor clips overflow; some themes do. The developer tries it in a block theme and one popular classic theme; if the list does not stay, the note in F10 says so and the readme says what to do. Resolved by the developer.
+6. **(v0.2) Markup of the sub-list control.** The link and the toggle are separate (a `<details>` after the link, not the link inside the `<summary>`) so that a link is never nested in the control. The developer checks the keyboard and one screen reader and records the accessible names. Resolved by the developer.
+7. **(v0.2) Page-builder widgets.** This file has no facts about how any builder's widget interface works, and none are added here. The owner decides whether to write one, and an issue states which builder and what it exposes. Open.
 
 ## 16. Sources
 
