@@ -126,4 +126,42 @@ class SettingsTest extends WP_UnitTestCase {
 			$out
 		);
 	}
+
+	public function test_v02_defaults() {
+		$d = Settings::defaults();
+		$this->assertSame( 'off', $d['sub_headings'] );
+		$this->assertFalse( $d['sticky'] );
+		foreach ( array( 'text_color', 'link_color', 'background_color', 'border_color', 'max_width', 'font_size' ) as $key ) {
+			$this->assertSame( '', $d[ $key ] );
+		}
+	}
+
+	public function test_v02_bad_values_are_reported() {
+		$result = Settings::sanitize(
+			array(
+				'sub_headings' => 'sideways',
+				'link_color'   => 'red',
+				'max_width'    => '-5',
+				'sticky'       => 'sideways',
+			)
+		);
+		$this->assertSame( array( 'sub_headings', 'link_color', 'max_width' ), $result['corrected'] );
+		$this->assertSame( 'off', $result['settings']['sub_headings'] );
+		$this->assertSame( '', $result['settings']['link_color'] );
+		$this->assertSame( '', $result['settings']['max_width'] );
+		$this->assertFalse( $result['settings']['sticky'] );
+	}
+
+	public function test_v01_array_reads_with_v02_defaults() {
+		$v01                 = array_slice( Settings::defaults(), 0, 9, true );
+		$v01['keep_data']    = true;
+		$v01['min_headings'] = 5;
+		update_option( Settings::OPTION, $v01 );
+		Settings::reset();
+		$got = Settings::get();
+		$this->assertSame( 5, $got['min_headings'] );
+		$this->assertTrue( $got['keep_data'] );
+		$this->assertSame( 'off', $got['sub_headings'] );
+		$this->assertSame( '', $got['font_size'] );
+	}
 }
