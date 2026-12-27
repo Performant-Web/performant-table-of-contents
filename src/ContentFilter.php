@@ -57,9 +57,27 @@ class ContentFilter {
 
 		$lists = array();
 		foreach ( $markers as $key => $marker ) {
-			$lists[ $key ] = $this->list_for( $marker, $headings, $settings );
+			$lists[ $key ] = $this->list_for( $marker, $headings, $settings, false );
 		}
-		return $this->swap( $content, $lists, $settings );
+
+		// Only the first list printed, in content order, may stick (F10 line 6).
+		$first = array(
+			'key'    => null,
+			'html'   => '',
+			'sticky' => false,
+		);
+		foreach ( $found as $m ) {
+			if ( '' !== ( $lists[ $m[0] ] ?? '' ) ) {
+				$first['key'] = $m[0];
+				break;
+			}
+		}
+		if ( null !== $first['key'] ) {
+			$marker          = $markers[ $first['key'] ];
+			$first['sticky'] = Appearance::to_sticky( array_merge( $settings, $marker['args'] )['sticky'] ?? false );
+			$first['html']   = $first['sticky'] ? $this->list_for( $marker, $headings, $settings, true ) : $lists[ $first['key'] ];
+		}
+		return $this->swap( $content, $lists, $settings, $first );
 	}
 
 	/**
@@ -168,35 +186,46 @@ class ContentFilter {
 	 * @param array{kind: string, args: array<string, mixed>} $marker   The marker.
 	 * @param Heading[]                                       $headings Headings with ids.
 	 * @param array<string, mixed>                            $settings Site settings.
+	 * @param bool                                            $sticky   Whether this list is the sticky one.
 	 */
-	private function list_for( array $marker, array $headings, array $settings ): string {
+	private function list_for( array $marker, array $headings, array $settings, bool $sticky ): string {
 		$args  = array_merge( $settings, $marker['args'] );
 		$built = ( new ListBuilder() )->build( $headings, (array) $args['levels'] );
 		// min_headings applies to automatic lists only; a hand-placed list prints with one heading.
 		if ( 0 === $built['listed'] || ( 'auto' === $marker['kind'] && $built['listed'] < (int) $settings['min_headings'] ) ) {
 			return '';
 		}
+		$args['sticky'] = $sticky;
 		return ( new ListRenderer() )->render( $built['tree'], $args );
 	}
 
 	/**
 	 * Replace every marker: its list, or nothing. The inline style goes once, before the first list printed.
 	 *
-	 * @param string               $content  Content.
-	 * @param array<string,string> $lists    Marker text => list HTML.
-	 * @param array<string, mixed> $settings Site settings.
+	 * @param string                                          $content  Content.
+	 * @param array<string,string>                            $lists    Marker text => list HTML.
+	 * @param array<string, mixed>                            $settings Site settings.
+	 * @param array{key: ?string, html: string, sticky: bool} $first    The first printed list.
 	 */
-	private function swap( string $content, array $lists, array $settings ): string {
+	private function swap( string $content, array $lists, array $settings, array $first = array(
+		'key'    => null,
+		'html'   => '',
+		'sticky' => false,
+	) ): string {
 		$styled = false;
 		return (string) preg_replace_callback(
 			self::MARKER,
-			function ( array $m ) use ( $lists, $settings, &$styled ) {
+			function ( array $m ) use ( $lists, $settings, $first, &$styled ) {
 				$html = $lists[ $m[0] ] ?? '';
-				if ( '' !== $html && ! $styled ) {
-					$styled = true;
-					$html   = ( new ListRenderer() )->style( $settings ) . $html;
+				if ( '' === $html ) {
+					return '';
 				}
-				return $html;
+				if ( $styled ) {
+					return $html;
+				}
+				$styled = true;
+				$args   = array_merge( $settings, array( 'sticky' => $first['sticky'] ) );
+				return ( new ListRenderer() )->style( $args ) . $first['html'];
 			},
 			$content
 		);

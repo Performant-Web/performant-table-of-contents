@@ -75,6 +75,7 @@ No. The front end has no JavaScript. Collapsing the list uses the `<details>` el
 * `perftoc_skip_heading`: return true to leave a heading out of the list.
 * `perftoc_should_print`: change whether the list is printed in the current context.
 * `perftoc_list_html`: change the HTML of the finished list.
+* `perftoc_inline_style`: change the text of the list's inline style (it is cleaned again afterwards).
 
 == Changelog ==
 

@@ -193,4 +193,34 @@ class ContentFilterTest extends WP_UnitTestCase {
 		$this->assertStringNotContainsString( '<nav', $html );
 		$this->assertStringNotContainsString( 'perftoc', $html );
 	}
+
+	/**
+	 * F10: only the first list sticks, and on the nav.
+	 */
+	public function test_only_first_list_is_sticky(): void {
+		\Performant\TableOfContents\Settings::update( array_merge( \Performant\TableOfContents\Settings::get(), array( 'sticky' => true ) ) );
+		$html = $this->render( $this->placed() . self::BODY . $this->placed() );
+
+		$this->assertSame( 1, substr_count( $html, 'perftoc-sticky' ) - substr_count( $html, '.perftoc-sticky{' ) );
+		$this->assertStringContainsString( '<nav class="perftoc perftoc-sticky"', $html );
+		$this->assertStringContainsString( '.perftoc-sticky{position:sticky', $html );
+		$this->assertStringNotContainsString( 'perftoc-details perftoc-sticky', $html );
+	}
+
+	/**
+	 * SPEC §10: no list, no style work.
+	 */
+	public function test_no_marker_does_not_call_inline_style_filter(): void {
+		$calls = 0;
+		$cb    = static function ( $css ) use ( &$calls ) {
+			++$calls;
+			return $css;
+		};
+		add_filter( 'perftoc_inline_style', $cb );
+		$html = $this->render( self::BODY );
+		remove_filter( 'perftoc_inline_style', $cb );
+
+		$this->assertSame( 0, $calls );
+		$this->assertStringNotContainsString( 'perftoc', $html );
+	}
 }
