@@ -46,6 +46,8 @@ class Shortcode {
 				'ordered'     => null,
 				'collapsed'   => null,
 				'collapsible' => null,
+				'subheadings' => null,
+				'sticky'      => null,
 			),
 			is_array( $atts ) ? $atts : array(),
 			self::TAG

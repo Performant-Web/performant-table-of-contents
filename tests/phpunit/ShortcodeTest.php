@@ -54,4 +54,19 @@ class ShortcodeTest extends WP_UnitTestCase {
 		$this->assertStringNotContainsString( '<details', $html );
 		$this->assertStringContainsString( '<nav class="perftoc"', $html );
 	}
+
+	/**
+	 * F9 and F10: subheadings and sticky, with the block's names (lower-cased by WordPress).
+	 */
+	public function test_subheadings_and_sticky_attributes(): void {
+		$html = $this->render( '[perftoc subheadings="closed" sticky="on"]' . self::BODY );
+		$this->assertMatchesRegularExpression( '/<details class="perftoc-sub"(?![^>]*\bopen\b)/', $html );
+		$this->assertStringContainsString( '<nav class="perftoc perftoc-sticky"', $html );
+
+		$html = $this->render( '[perftoc subHeadings="open"]' . self::BODY );
+		$this->assertMatchesRegularExpression( '/<details class="perftoc-sub" open>/', $html );
+
+		$html = $this->render( '[perftoc sticky="sideways"]' . self::BODY );
+		$this->assertStringNotContainsString( 'perftoc-sticky', $html );
+	}
 }

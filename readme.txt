@@ -79,6 +79,10 @@ No. The front end has no JavaScript. Collapsing the list uses the `<details>` el
 
 == Changelog ==
 
+= 0.2.0 =
+* In development.
+* Block and shortcode attributes `subHeadings` (`off`, `open`, `closed`; the shortcode takes `subheadings`) and `sticky` (on or off) set the sub-headings and sticky list for one list. A value that is not valid leaves the site's setting in place for sub-headings and turns sticky off.
+
 = 0.1.0 =
 * In development.
 * Heading ids are written when a post is saved, so links stay the same after a heading is edited.

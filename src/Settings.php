@@ -168,6 +168,30 @@ class Settings {
 				$out[ $key ] = $clean['value'];
 			}
 		}
+		return $out + self::sanitize_v02_args( $raw );
+	}
+
+	/**
+	 * The v0.2 list args: block names (subHeadings) and shortcode names (subheadings) both map to sub_headings.
+	 *
+	 * @param array<string,mixed> $raw Raw attributes.
+	 * @return array<string,mixed>
+	 */
+	private static function sanitize_v02_args( array $raw ): array {
+		$out = array();
+		foreach ( array( 'subHeadings', 'subheadings', 'sub_headings' ) as $name ) {
+			if ( ! array_key_exists( $name, $raw ) ) {
+				continue;
+			}
+			$clean = self::clean_key( 'sub_headings', $raw[ $name ] );
+			if ( null !== $clean ) {
+				$out['sub_headings'] = $clean['value'];
+			}
+			break;
+		}
+		if ( array_key_exists( 'sticky', $raw ) ) {
+			$out['sticky'] = Appearance::to_sticky( $raw['sticky'] );
+		}
 		return $out;
 	}
 
