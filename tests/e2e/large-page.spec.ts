@@ -59,9 +59,9 @@ test.describe( 'Large page', () => {
 		].join( '\n' );
 		await testInfo.attach( 'large-page-times.txt', { body: report, contentType: 'text/plain' } );
 
-		// SPEC §10 says +0, but the settings option is autoload-off, so the one page that prints a list reads it
-		// with one query. Asserted at most that one; the difference is in the report.
-		expect( median( queries.active ) - median( queries.inactive ), `at most +1 query (the settings option)\n${ report }` ).toBeLessThanOrEqual( 1 );
+		// SPEC §10 budgets +1 here: the settings option is autoload-off, so the one page that prints a list
+		// reads it with one query. Exact, so a second query (a regression) fails; the numbers are in the report.
+		expect( median( queries.active ) - median( queries.inactive ), `exactly +1 query (the settings option)\n${ report }` ).toBe( 1 );
 		await page.goto( path );
 		await expect( page.locator( '.perftoc a' ) ).toHaveCount( 100 );
 	} );
