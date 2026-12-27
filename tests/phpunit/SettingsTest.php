@@ -127,6 +127,19 @@ class SettingsTest extends WP_UnitTestCase {
 		);
 	}
 
+	public function test_v02_list_args() {
+		foreach ( array( 'subHeadings', 'subheadings', 'sub_headings' ) as $name ) {
+			$this->assertSame( 'closed', Settings::sanitize_list_args( array( $name => 'closed' ) )['sub_headings'], $name );
+		}
+		$this->assertSame( 'open', Settings::sanitize_list_args( array( 'subheadings' => 'open' ) )['sub_headings'] );
+		$this->assertArrayNotHasKey( 'sub_headings', Settings::sanitize_list_args( array( 'subHeadings' => 'sideways' ) ) );
+		$this->assertArrayNotHasKey( 'sub_headings', Settings::sanitize_list_args( array( 'subHeadings' => true ) ) );
+		$this->assertFalse( Settings::sanitize_list_args( array( 'sticky' => 'sideways' ) )['sticky'] );
+		$this->assertFalse( Settings::sanitize_list_args( array( 'sticky' => false ) )['sticky'] );
+		$this->assertTrue( Settings::sanitize_list_args( array( 'sticky' => 'on' ) )['sticky'] );
+		$this->assertTrue( Settings::sanitize_list_args( array( 'sticky' => true ) )['sticky'] );
+	}
+
 	public function test_v02_defaults() {
 		$d = Settings::defaults();
 		$this->assertSame( 'off', $d['sub_headings'] );

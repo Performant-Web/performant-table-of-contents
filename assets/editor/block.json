@@ -15,6 +15,8 @@
 		"levels": { "type": "array", "items": { "type": "number" } },
 		"ordered": { "type": "boolean" },
 		"collapsed": { "type": "boolean" },
-		"collapsible": { "type": "boolean" }
+		"collapsible": { "type": "boolean" },
+		"subHeadings": { "type": "string", "enum": [ "off", "open", "closed" ] },
+		"sticky": { "type": [ "boolean", "string" ] }
 	}
 }

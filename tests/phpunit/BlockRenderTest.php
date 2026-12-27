@@ -7,6 +7,7 @@
 
 namespace Performant\TableOfContents\Tests;
 
+use Performant\TableOfContents\Settings;
 use WP_Block_Type_Registry;
 use WP_UnitTestCase;
 
@@ -132,6 +133,61 @@ class BlockRenderTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'perftocEditor', $js );
 		$this->assertStringContainsString( '"max":7', $js );
 		$this->assertStringContainsString( '"levels":[2,3,4]', $js );
+	}
+
+	/**
+	 * F9 and F10: an editor (no manage_options) may set the list's sub-headings and sticky; the site settings stay put.
+	 */
+	public function test_subheadings_and_sticky_from_an_editor(): void {
+		$editor = self::factory()->user->create( array( 'role' => 'editor' ) );
+		wp_set_current_user( $editor );
+		$content = $this->block(
+			array(
+				'subHeadings' => 'closed',
+				'sticky'      => true,
+			)
+		) . self::BODY;
+		$id      = self::factory()->post->create(
+			array(
+				'post_author'  => $editor,
+				'post_content' => $content,
+			)
+		);
+		$this->go_to( get_permalink( $id ) );
+		setup_postdata( get_post( $id ) );
+		$html = apply_filters( 'the_content', $content );
+
+		$this->assertMatchesRegularExpression( '/<details class="perftoc-sub"(?![^>]*\bopen\b)/', $html );
+		$this->assertStringContainsString( 'Sections under Setup', $html );
+		$this->assertStringContainsString( 'perftoc-sticky', $html );
+		$this->assertSame( $content, get_post( $id )->post_content );
+		$this->assertFalse( Settings::get()['sticky'] );
+		$this->assertSame( 'off', Settings::get()['sub_headings'] );
+	}
+
+	/**
+	 * F9: an unknown sub-headings value falls back to the site's setting; an unknown sticky value is off.
+	 */
+	public function test_unknown_subheadings_and_sticky_fall_back(): void {
+		update_option(
+			Settings::OPTION,
+			array_merge(
+				Settings::defaults(),
+				array(
+					'sub_headings' => 'open',
+					'sticky'       => true,
+				)
+			)
+		);
+		Settings::reset();
+
+		$attrs = array(
+			'subHeadings' => 'sideways',
+			'sticky'      => 'sideways',
+		);
+		$html  = $this->render( $this->block( $attrs ) . self::BODY );
+		$this->assertMatchesRegularExpression( '/<details class="perftoc-sub" open>/', $html );
+		$this->assertStringNotContainsString( 'perftoc-sticky', $html );
 	}
 
 	/**
