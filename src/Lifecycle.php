@@ -27,12 +27,29 @@ class Lifecycle {
 	}
 
 	/**
-	 * Migrations by the version that needs them. Each must be safe to run twice. None yet.
+	 * Migrations by the version that needs them. Each must be safe to run twice.
 	 *
 	 * @return array<string,callable>
 	 */
 	public static function migrations(): array {
-		return array();
+		return array( '0.2.0' => array( self::class, 'add_v02_defaults' ) );
+	}
+
+	/**
+	 * 0.2.0: add the missing keys of the defaults to the stored settings; every stored key and value stays as it is.
+	 * A missing or broken option is left alone: activation's add_option() writes the defaults then.
+	 */
+	public static function add_v02_defaults(): void {
+		$stored = get_option( Settings::OPTION, false );
+		if ( ! is_array( $stored ) ) {
+			return;
+		}
+		$missing = array_diff_key( Settings::defaults(), $stored );
+		if ( array() === $missing ) {
+			return;
+		}
+		update_option( Settings::OPTION, $stored + $missing, false );
+		Settings::reset();
 	}
 
 	/**

@@ -41,6 +41,26 @@ class DiagnosticsTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * F12: a line for each v0.2 key, with the saved values.
+	 */
+	public function test_v02_keys_with_values(): void {
+		Settings::update(
+			array(
+				'sub_headings' => 'closed',
+				'sticky'       => true,
+				'link_color'   => '#0a5ca8',
+			)
+		);
+		$text = Diagnostics::text();
+		$this->assertStringContainsString( "perftoc_settings.sub_headings: closed\n", $text );
+		$this->assertStringContainsString( "perftoc_settings.sticky: yes\n", $text );
+		$this->assertStringContainsString( "perftoc_settings.link_color: #0a5ca8\n", $text );
+		foreach ( array( 'text_color', 'background_color', 'border_color', 'max_width', 'font_size' ) as $key ) {
+			$this->assertMatchesRegularExpression( '/^perftoc_settings\.' . $key . ': $/m', $text );
+		}
+	}
+
+	/**
 	 * Free text, post content and user emails never appear.
 	 */
 	public function test_nothing_personal(): void {
