@@ -45,6 +45,13 @@ class AppearanceTest extends WP_UnitTestCase {
 	}
 
 	public function test_clean_color() {
+		// Pins the core behaviour clean_color() relies on, so a core change shows up here.
+		$this->assertSame( '#abc', sanitize_hex_color( '#abc' ) );
+		$this->assertSame( '#aabbcc', sanitize_hex_color( '#aabbcc' ) );
+		foreach ( array( 'red', 'url(x)', '#12' ) as $bad ) {
+			$this->assertNull( sanitize_hex_color( $bad ), $bad );
+		}
+
 		$this->assertSame( '#0a5ca8', Appearance::clean_color( '#0a5ca8' )['value'] );
 		$this->assertSame( '#abc', Appearance::clean_color( '#ABC' )['value'] );
 		$this->assertFalse( Appearance::clean_color( '' )['corrected'] );
