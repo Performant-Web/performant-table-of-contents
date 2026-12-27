@@ -9,6 +9,7 @@ async function tabTo( page: Page, target: ReturnType< Page[ 'locator' ] > ) {
 			return;
 		}
 	}
+	throw new Error( 'tabTo: target never focused after 60 presses' );
 }
 
 test.describe( 'Collapsible sub-headings without script (SPEC F9)', () => {
@@ -24,7 +25,7 @@ test.describe( 'Collapsible sub-headings without script (SPEC F9)', () => {
 
 		const nav = page.locator( 'nav.perftoc' );
 		const link = nav.getByRole( 'link', { name: 'Setup', exact: true } );
-		const summary = nav.locator( 'summary.perftoc-sub-summary, details.perftoc-sub > summary' );
+		const summary = nav.locator( 'details.perftoc-sub > summary' );
 		await expect( summary ).toHaveAccessibleName( 'Sections under Setup' );
 		const sub = nav.locator( 'details.perftoc-sub' );
 		await expect( sub ).not.toHaveAttribute( 'open', /.*/ );
