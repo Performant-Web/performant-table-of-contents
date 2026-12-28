@@ -89,12 +89,12 @@ class SettingsTest extends WP_UnitTestCase {
 		$this->assertContains( 'levels', $corrected );
 	}
 
-	public function test_update_stores_without_autoload() {
+	public function test_update_stores_with_autoload() {
 		Settings::update( array( 'min_headings' => 4 ) );
 		$this->assertSame( 4, get_option( Settings::OPTION )['min_headings'] );
-		$this->assertArrayNotHasKey( Settings::OPTION, wp_load_alloptions( true ) );
+		$this->assertArrayHasKey( Settings::OPTION, wp_load_alloptions( true ) );
 		Settings::update( array( 'min_headings' => 5 ) );
-		$this->assertArrayNotHasKey( Settings::OPTION, wp_load_alloptions( true ) );
+		$this->assertArrayHasKey( Settings::OPTION, wp_load_alloptions( true ) );
 	}
 
 	public function test_get_reads_at_most_once() {

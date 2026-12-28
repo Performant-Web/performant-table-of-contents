@@ -286,9 +286,9 @@ v1 is done when every box is checked. Test files are in §12.
 
 | Setting / stored data | Where stored | Default | Removed on uninstall? |
 | --- | --- | --- | --- |
-| Settings (one array: post types, position, minimum headings, levels, list type, title, start collapsed, offset, smooth scrolling, keep data) | option `perftoc_settings`, autoload off | post types none; position before first heading; minimum 3; H2–H4; ordered off (bulleted); title "Contents"; collapsed off; offset 0; smooth off | yes, unless "keep data" |
+| Settings (one array: post types, position, minimum headings, levels, list type, title, start collapsed, offset, smooth scrolling, keep data) | option `perftoc_settings`, autoload yes (one array well under 1 KB, read on every singular view, so it costs no query) | post types none; position before first heading; minimum 3; H2–H4; ordered off (bulleted); title "Contents"; collapsed off; offset 0; smooth off | yes, unless "keep data" |
 | **v0.2** settings (sub-headings, sticky, six design options), added to the same array | option `perftoc_settings` (no new option, no new meta) | sub-headings off; sticky off; design options empty | yes, unless "keep data" (with the rest of the array) |
-| Schema version | option `perftoc_db_version`, autoload off | current | yes |
+| Schema version | option `perftoc_db_version`, autoload yes (a version string, read on every admin load, so it costs no query) | current | yes |
 | Opt-out for one post | post meta `_perftoc_off` | absent | yes, unless "keep data" |
 | Heading ids written into content | the post's own content (`id` attribute on the heading) | — | **no**: they are ordinary content (§14) |
 
@@ -320,7 +320,8 @@ v1 is done when every box is checked. Test files are in §12.
 | --- | --- | --- |
 | Front-end page with no list (plugin active vs inactive) | +0 queries, 0 bytes of our code, no script, no style (PR gate) | QUALITY.md §5 |
 | The home page, an archive, a feed, a search page (auto-insert on) | +0 queries and the same HTML as with the plugin off (PR gate) | QUALITY.md §5, F2 test |
-| A single page that shows a list | +1 query (the `perftoc_settings` read; the option is autoload off, CORE C2 and STANDARDS §3: autoload only small values read on most requests, and settings are read only on pages that may show a list; post meta is already in the cache); 0 script; ≤ 1.5 KB of inline style; the list's own HTML. Time to scan a 100 KB page: recorded and judged nightly, not a PR gate | QUALITY.md §5; nightly on the large fixture |
+| A single page that shows a list | +0 queries (the `perftoc_settings` read comes from the autoloaded options, STANDARDS §5.3; post meta is already in the cache); 0 script; ≤ 1.5 KB of inline style; the list's own HTML. Time to scan a 100 KB page: recorded and judged nightly, not a PR gate | QUALITY.md §5; nightly on the large fixture |
+| Admin screens other than ours | +0 queries (PR gate via the org suite `frontend-zero.spec`) | QUALITY.md §5 |
 | Layout shift | 0 added: the list is in the HTML as sent (a Playwright test reads `layout-shift` entries on a page with a list, active vs inactive) | QUALITY.md §5 |
 | Saving a post (IdWriter) | +0 queries beyond the save itself; one scan of the content | test on the save request |
 | Work per page | at most 100 listed headings (filter); content scanned once, never in a loop over posts | F1 test |

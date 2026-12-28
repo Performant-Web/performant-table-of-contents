@@ -36,12 +36,20 @@ class LifecycleTest extends WP_UnitTestCase {
 		return get_defined_vars()['perftoc_stored'];
 	}
 
-	public function test_activation_writes_defaults_and_version_with_autoload_off() {
+	public function test_activation_writes_defaults_and_version_with_autoload_on() {
 		Lifecycle::activate();
 		$this->assertSame( Settings::defaults(), get_option( Settings::OPTION ) );
 		$this->assertSame( PERFTOC_VERSION, get_option( Lifecycle::VERSION_OPTION ) );
-		$this->assertContains( $this->autoload_of( Settings::OPTION ), array( 'no', 'off', 'auto-off' ) );
-		$this->assertContains( $this->autoload_of( Lifecycle::VERSION_OPTION ), array( 'no', 'off', 'auto-off' ) );
+		$this->assertContains( $this->autoload_of( Settings::OPTION ), array( 'yes', 'on', 'auto-on', 'auto' ) );
+		$this->assertContains( $this->autoload_of( Lifecycle::VERSION_OPTION ), array( 'yes', 'on', 'auto-on', 'auto' ) );
+	}
+
+	public function test_upgrade_restores_a_missing_settings_option() {
+		Lifecycle::activate();
+		delete_option( Settings::OPTION );
+		Lifecycle::upgrade();
+		$this->assertSame( Settings::defaults(), get_option( Settings::OPTION ) );
+		$this->assertContains( $this->autoload_of( Settings::OPTION ), array( 'yes', 'on', 'auto-on', 'auto' ) );
 	}
 
 	public function test_activating_again_keeps_changed_settings() {

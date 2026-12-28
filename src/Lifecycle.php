@@ -32,7 +32,10 @@ class Lifecycle {
 	 * @return array<string,callable>
 	 */
 	public static function migrations(): array {
-		return array( '0.2.0' => array( self::class, 'add_v02_defaults' ) );
+		return array(
+			'0.2.0' => array( self::class, 'add_v02_defaults' ),
+			'0.2.1' => array( self::class, 'autoload_options' ),
+		);
 	}
 
 	/**
@@ -48,8 +51,21 @@ class Lifecycle {
 		if ( array() === $missing ) {
 			return;
 		}
-		update_option( Settings::OPTION, $stored + $missing, false );
+		update_option( Settings::OPTION, $stored + $missing, true );
 		Settings::reset();
+	}
+
+	/**
+	 * 0.2.1: both options are small and read on most requests, so they load with the other autoloaded options
+	 * and add no query of their own (SPEC §9, §10). Values are untouched; only the autoload flag changes.
+	 */
+	public static function autoload_options(): void {
+		wp_set_option_autoload_values(
+			array(
+				Settings::OPTION     => true,
+				self::VERSION_OPTION => true,
+			)
+		);
 	}
 
 	/**
@@ -61,17 +77,22 @@ class Lifecycle {
 
 	/**
 	 * Write the defaults if missing, run the migrations above the stored version, store the current version.
-	 * Cheap when current: one option read. On a network each site gets this the first time an admin screen loads there.
+	 * Cheap when current: one option read, from the autoloaded options (no query). On a network each site gets this the first time an admin screen loads there.
 	 *
 	 * @param array<string,callable>|null $migrations Defaults to migrations(); tests pass their own.
 	 */
 	public static function upgrade( ?array $migrations = null ): void {
 		$stored = get_option( self::VERSION_OPTION, false );
 		if ( is_string( $stored ) && version_compare( $stored, PERFTOC_VERSION, '>=' ) ) {
+			// A missing settings option (deleted by hand) would cost a query on every request; write the defaults back.
+			if ( false === get_option( Settings::OPTION, false ) ) {
+				add_option( Settings::OPTION, Settings::defaults(), '', true );
+				Settings::reset();
+			}
 			return;
 		}
 
-		add_option( Settings::OPTION, Settings::defaults(), '', false ); // Does nothing when it exists.
+		add_option( Settings::OPTION, Settings::defaults(), '', true ); // Does nothing when it exists.
 		Settings::reset();
 
 		$migrations = $migrations ?? self::migrations();
@@ -82,6 +103,6 @@ class Lifecycle {
 			}
 		}
 
-		update_option( self::VERSION_OPTION, PERFTOC_VERSION, false );
+		update_option( self::VERSION_OPTION, PERFTOC_VERSION, true );
 	}
 }

@@ -28,7 +28,7 @@ test.describe( 'Large page', () => {
 		}
 	} );
 
-	test( '2,000 headings list 100 links and add at most one query; time recorded', async ( { requestUtils, page, baseURL }, testInfo ) => {
+	test( '2,000 headings list 100 links and add no query; time recorded', async ( { requestUtils, page, baseURL }, testInfo ) => {
 		let content = '<!-- wp:performant-table-of-contents/toc /-->';
 		for ( let i = 1; i <= HEADINGS; i++ ) {
 			content += `<!-- wp:heading --><h2 class="wp-block-heading">Heading ${ i }</h2><!-- /wp:heading --><!-- wp:paragraph --><p>Paragraph ${ i } of the large page.</p><!-- /wp:paragraph -->`;
@@ -59,9 +59,9 @@ test.describe( 'Large page', () => {
 		].join( '\n' );
 		await testInfo.attach( 'large-page-times.txt', { body: report, contentType: 'text/plain' } );
 
-		// SPEC §10 budgets +1 here: the settings option is autoload-off, so the one page that prints a list
-		// reads it with one query. Exact, so a second query (a regression) fails; the numbers are in the report.
-		expect( median( queries.active ) - median( queries.inactive ), `exactly +1 query (the settings option)\n${ report }` ).toBe( 1 );
+		// SPEC §10 budgets +0 here: the settings option is autoloaded, so reading it costs no query.
+		// Exact, so any added query (a regression) fails; the numbers are in the report.
+		expect( median( queries.active ) - median( queries.inactive ), `exactly +0 queries (the settings option is autoloaded)\n${ report }` ).toBe( 0 );
 		await page.goto( path );
 		await expect( page.locator( '.perftoc a' ) ).toHaveCount( 100 );
 	} );
