@@ -81,7 +81,7 @@ class UpgradeTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * The ten v0.1 values stay, the eight v0.2 keys get their defaults, autoload stays off.
+	 * The ten v0.1 values stay, the eight v0.2 keys get their defaults, both options end autoloaded.
 	 */
 	public function test_v01_values_kept_and_v02_defaults_added(): void {
 		Lifecycle::upgrade();
@@ -96,7 +96,8 @@ class UpgradeTest extends WP_UnitTestCase {
 			$this->assertSame( $defaults[ $key ], $stored[ $key ], $key );
 		}
 		$this->assertCount( 18, $stored );
-		$this->assertContains( $this->autoload_of( Settings::OPTION ), array( 'no', 'off', 'auto-off' ) );
+		$this->assertContains( $this->autoload_of( Settings::OPTION ), array( 'yes', 'on', 'auto-on', 'auto' ) );
+		$this->assertContains( $this->autoload_of( Lifecycle::VERSION_OPTION ), array( 'yes', 'on', 'auto-on', 'auto' ) );
 		$this->assertSame( PERFTOC_VERSION, get_option( Lifecycle::VERSION_OPTION ) );
 		$this->assertSame( 80, Settings::get()['offset'] );
 	}
@@ -135,10 +136,36 @@ class UpgradeTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * The migration is registered for 0.2.0.
+	 * The migrations are registered by version.
 	 */
 	public function test_migration_registered(): void {
-		$this->assertSame( array( '0.2.0' => array( Lifecycle::class, 'add_v02_defaults' ) ), Lifecycle::migrations() );
+		$this->assertSame(
+			array(
+				'0.2.0' => array( Lifecycle::class, 'add_v02_defaults' ),
+				'0.2.1' => array( Lifecycle::class, 'autoload_options' ),
+			),
+			Lifecycle::migrations()
+		);
+	}
+
+	/**
+	 * A site already at 0.2.0 (full settings, autoload off) gets both options autoloaded; no value changes.
+	 */
+	public function test_v020_site_gets_autoload(): void {
+		$settings           = Settings::defaults();
+		$settings['offset'] = 80;
+		delete_option( Settings::OPTION );
+		delete_option( Lifecycle::VERSION_OPTION );
+		add_option( Settings::OPTION, $settings, '', false );
+		add_option( Lifecycle::VERSION_OPTION, '0.2.0', '', false );
+		Settings::reset();
+
+		Lifecycle::upgrade();
+
+		$this->assertSame( $settings, get_option( Settings::OPTION ) );
+		$this->assertContains( $this->autoload_of( Settings::OPTION ), array( 'yes', 'on', 'auto-on', 'auto' ) );
+		$this->assertContains( $this->autoload_of( Lifecycle::VERSION_OPTION ), array( 'yes', 'on', 'auto-on', 'auto' ) );
+		$this->assertSame( PERFTOC_VERSION, get_option( Lifecycle::VERSION_OPTION ) );
 	}
 
 	/**

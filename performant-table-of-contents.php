@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Performant Table of Contents
  * Description:       A table of contents block that lists a page's headings with jump links. No script, no layout shift, and nothing on pages that don't use it.
- * Version:           0.2.0
+ * Version:           0.2.1
  * Requires at least: 6.8
  * Requires PHP:      8.0
  * Author:            Performant
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'PERFTOC_VERSION', '0.2.0' );
+define( 'PERFTOC_VERSION', '0.2.1' );
 define( 'PERFTOC_FILE', __FILE__ );
 define( 'PERFTOC_DIR', __DIR__ );
 

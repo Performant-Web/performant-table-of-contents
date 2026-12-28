@@ -3,7 +3,7 @@ Tags: table of contents, toc, headings, anchor links, block
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.2.0
+Stable tag: 0.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -80,6 +80,9 @@ No. The front end has no JavaScript. Collapsing the list uses the `<details>` el
 * `perftoc_inline_style`: change the text of the list's inline style (it is cleaned again afterwards).
 
 == Changelog ==
+
+= 0.2.1 =
+* Pages without a list, and other admin screens, add no database query: the plugin's two small options now load with WordPress's other autoloaded options. Settings are unchanged.
 
 = 0.2.0 =
 * Sub-headings can be collapsed under their parent heading, and the list can stay in view while the reader scrolls. Both work without JavaScript on the front end.

@@ -8,7 +8,7 @@
 namespace Performant\TableOfContents;
 
 /**
- * One option (`perftoc_settings`, autoload off), read at most once per request.
+ * One option (`perftoc_settings`, autoload yes), read at most once per request.
  * Does not check capabilities: the screen that calls update() does.
  */
 class Settings {
@@ -116,9 +116,9 @@ class Settings {
 	public static function update( array $raw ): array {
 		$result = self::sanitize( $raw );
 		if ( false === get_option( self::OPTION, false ) ) {
-			add_option( self::OPTION, $result['settings'], '', false );
+			add_option( self::OPTION, $result['settings'], '', true );
 		} else {
-			update_option( self::OPTION, $result['settings'], false );
+			update_option( self::OPTION, $result['settings'], true );
 		}
 		self::remember( $result['settings'] );
 		return $result['corrected'];
