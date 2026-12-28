@@ -7,7 +7,7 @@
 | Slug | `performant-table-of-contents` (free on WordPress.org: yes, checked 2026-12-25: the plugin URL redirects to search; recheck before the repo is created) |
 | Status | approved 2026-12-25 |
 | Category | search-growth |
-| Last updated | 2026-12-26 (v0.2 added; v0.1 text unchanged) |
+| Last updated | 2026-12-28 (release docs: readme, docs/ROLLBACK.md, and the v0.1 table's v0.2 rows; v0.2 added 2026-12-26) |
 | Minimum versions | WordPress 6.8, PHP 8.0 (factory `research/PRODUCTION_PROFILE.md`) |
 | Research | factory `research/performant-table-of-contents.md` (figures of 2026-12-25) |
 | Taste and defaults | factory [`design-guidance.md`](https://github.com/Performant-Web/factory/blob/main/design-guidance.md) |
@@ -114,8 +114,10 @@ What v0.1 does, all of it free: the free tier does the basic job completely (STA
 | Settings page: post types, position, minimum headings, levels, start collapsed, offset | yes (F7) |
 | Copy diagnostics (CORE C8) | yes (F7) |
 | WP-CLI command to write ids into posts already published | later |
-| Sticky list, highlight of the heading being read, collapsing of sub-headings | later (need script; if built, loaded only on pages that use them) |
-| Design options (colours, fonts, widths), Elementor and other builders' own widgets | later |
+| Highlight of the heading being read | later (needs script; if built, loaded only on pages that use it) |
+| Sticky list and collapsing of sub-headings | v0.2 (F9, F10); see the v0.2 table below |
+| Design options (colours, maximum width, font size) | v0.2 (F11) |
+| Elementor and other builders' own widgets | later |
 
 **v0.2 scope** (**v0.2**, all of it free, drafted 2026-12-26 from the "later" lines above; it needs the owner's approval before it is built). It keeps every §6 rule, so it adds no script, no outside request and no new personal data. v0.2 issues do not wait for a v0.1 release.
 
@@ -365,7 +367,7 @@ Edge cases to test: an empty post; headings only inside a block that renders lat
 
 ## 13. Privacy, security and outside connections
 
-- **External requests:** none. No feature makes one. Never telemetry. Readme "External services": "This plugin makes no outside requests."
+- **External requests:** none. No feature makes one. Never telemetry. The readme has no "External services" section, because there is nothing to list; its Description says "No data leaves your site and no visitor data is stored."
 - **Personal data:** none stored; no visitor data of any kind; no exporter or eraser needed (stated in the privacy-policy suggestion text).
 - **Capabilities and nonces:** the settings screen requires `manage_options` and a nonce; the opt-out box is saved only for a user who can edit that post (`edit_post`) with a nonce; the Copy diagnostics button needs `manage_options`. There is no REST route or AJAX action.
 - **Output:** the list's text is plain text from the heading, escaped with `esc_html`; ids are made only from letters, numbers and `-` and escaped with `esc_attr`; the links are `#` plus the id, escaped with `esc_attr`. Heading text from content is never output as HTML in the list.
