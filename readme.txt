@@ -26,6 +26,8 @@ What it promises:
 
 Settings are under Settings → Table of Contents: post types, position, minimum headings, which heading levels to list (H2 to H6, default H2 to H4), ordered or bulleted list, title, start collapsed, offset for a sticky header, and smooth scrolling for visitors who have not asked for less motion.
 
+You can also collapse the sub-headings under each heading, keep the list in view while the reader scrolls, and set the text, link, background and border colours, the maximum width and the font size of the list. Leave any of these empty to keep your theme's look. None of them needs JavaScript on the front end.
+
 == Installation ==
 
 1. Upload the plugin folder to `/wp-content/plugins/`, or install it from the Plugins screen.
@@ -45,11 +47,11 @@ Nothing is deleted. While it is off, a table of contents block prints nothing an
 
 = What happens when I delete the plugin? =
 
-Its settings and the per-post "no table of contents" choices are removed, on every site of a network. Your posts are never edited: the heading ids and block comments stay in your content. To keep the settings, turn on "keep data" before deleting.
+Its settings and the per-post "no table of contents" choices are removed, on every site of a network. Your posts are never edited: the heading ids and block comments stay in your content. To keep the settings and the per-post choices, turn on "keep data" before deleting. For how to go back to an older version, see docs/ROLLBACK.md in the plugin's folder.
 
 = Do heading links keep working after I edit a heading? =
 
-Yes. When you save a post that has the block, or whose type is ticked in the settings, the plugin adds an id to each heading that has none, and never changes one that exists. Headings inside other blocks (such as Custom HTML) get an id only when the page is shown. Page builders that keep their content outside the normal post content are not written to; their lists use ids made when the page is shown.
+Yes. When you save a post that has the block, or whose type is ticked in the settings, the plugin adds an id to each heading from H2 to H6 that has none, and never changes one that exists. Headings inside other blocks (such as Custom HTML) get an id only when the page is shown. Page builders that keep their content outside the normal post content are not written to; their lists use ids made when the page is shown.
 
 = My sticky header covers the heading I jumped to. What do I do? =
 
@@ -80,12 +82,13 @@ No. The front end has no JavaScript. Collapsing the list uses the `<details>` el
 == Changelog ==
 
 = 0.2.0 =
-* Collapsible sub-headings, a list that stays in view, and design options, all without script.
-* A site upgraded from 0.1.0 keeps every setting as it was; the new settings start at their defaults, and Copy diagnostics lists them.
-* Block and shortcode attributes `subHeadings` (`off`, `open`, `closed`; the shortcode takes `subheadings`) and `sticky` (on or off) set the sub-headings and sticky list for one list. A value that is not valid leaves the site's setting in place for sub-headings and turns sticky off.
+* Sub-headings can be collapsed under their parent heading, and the list can stay in view while the reader scrolls. Both work without JavaScript on the front end.
+* New design options for the list: text, link, background and border colours, maximum width and font size. Leave them empty to keep your theme's look.
+* Settings → Table of Contents has the new options, and Copy diagnostics lists them.
+* A site upgraded from 0.1.0 keeps every setting as it was. The new options start at their defaults.
+* The block has sidebar controls for sub-headings and the sticky list. The shortcode takes `subheadings="off"`, `"open"` or `"closed"`, and `sticky="on"` or `"off"`, for one list. A value that is not valid keeps your site's sub-heading setting and turns the sticky list off.
 
 = 0.1.0 =
-* In development.
 * Heading ids are written when a post is saved, so links stay the same after a heading is edited.
 * Settings → Privacy → Policy Guide states that the plugin stores no visitor data.
 * The Table of Contents block shows a live preview of the headings in the editor, with its settings in the sidebar.
