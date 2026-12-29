@@ -289,12 +289,14 @@ rm -rf /tmp/perfcron-e2e && mkdir -p /tmp/perfcron-e2e && chown www-data /tmp/pe
 	fi
 }
 
-# SPEC §10's first budget, the part wp profile can measure: a front-end page
-# load makes no more queries with the plugin active than without it. Measured
-# with `wp profile stage` (all stages' queries), twice each way after a warm-up
-# load, taking the lower count. Our plugin is re-activated however it ends.
+# SPEC §10's first budget, the part wp profile can measure: a front-end load
+# makes no more queries with the plugin active than without it. Three loads are
+# measured with `wp profile stage` (all stages' queries): the home page, a single
+# post and a single page, both with no list (#118). Each is run twice each way
+# after a warm-up load, taking the lower count. The size of our autoloaded
+# options is logged too, and fails the step over 2,048 bytes (QUALITY §3).
 check_budget() {
-	local line
+	local first counts auto
 	# shellcheck disable=SC2016 # expands inside the stack
 	if ! in_stack "$WP_FN
 "'wp_in_stack help profile' >/dev/null 2>&1; then
@@ -305,15 +307,17 @@ check_budget() {
 	# plugin's, so it is held off in both states. Action Scheduler (a dev-stack
 	# plugin) deletes its migration flag on any plugin's deactivation, which adds
 	# 8 queries to every later load until its migration action runs again (#229).
-	# So before each side's warm-up, and again after the deactivation, the flag is
+	# So before each load's warm-up, and again after the deactivation, the flag is
 	# set to `complete` and due cron runs once; on exit it gets its starting value
 	# back (or is deleted if it wasn't set). budget.log has each load's stage rows
-	# and, per side, the hooks that made queries (the port of document-library#208).
+	# and, per load, the hooks that made queries (the port of document-library#208).
+	# The fixture post and page are deleted on exit, however the step ends.
 	# Kept out of the script below.
 	# shellcheck disable=SC2016 # expands inside the stack
 	step budget budget.log "$WP_FN
 "'set -e
-		w() { wp_in_stack "$@"; }
+		U=""
+		w() { wp_in_stack ${U:+--url="$U"} "$@"; }
 		net=""; [ "$(w eval "echo is_multisite() ? 1 : 0;")" = 1 ] && net=--network
 		queries() {
 			rows=$(w profile stage --exec='"'"'define( "DISABLE_WP_CRON", true );'"'"' --fields=stage,query_count --format=csv)
@@ -322,30 +326,54 @@ check_budget() {
 		}
 		lower() { a=$(queries); b=$(queries); [ "$a" -le "$b" ] && echo "$a" || echo "$b"; }
 		hooks() { w profile hook --all --spotlight --fields=callback,location,query_count --format=csv >>$rows_log; }
+		settle() { w option update $as complete --quiet; w cron event run --due-now --quiet >/dev/null 2>&1 || true; queries >/dev/null; }
+		# One load: its count on the current side, its hooks logged too. Runs in a
+		# subshell, so U is set only for this load.
+		measure() {
+			case $1 in
+			home) U="" ;;
+			post) U=$post_url ;;
+			page) U=$page_url ;;
+			esac
+			settle; lower; hooks
+		}
 		rows_log=$(mktemp)
 		as=action_scheduler_migration_status
 		had=0; start=$(w option get $as 2>/dev/null) && had=1
+		post="" page=""
 		restore() {
 			cat $rows_log; rm -f $rows_log
+			U=""
+			for id in $post $page; do w post delete $id --force --quiet >/dev/null 2>&1 || true; done
 			if [ "$had" = 1 ]; then w option update $as "$start" --quiet; else w option delete $as --quiet >/dev/null 2>&1 || true; fi
 			w plugin activate performant-table-of-contents $net --quiet
 		}
 		trap restore EXIT
-		settle() { w option update $as complete --quiet; w cron event run --due-now --quiet >/dev/null 2>&1 || true; queries >/dev/null; }
-		settle
-		on=$(lower)
-		hooks
+		post=$(w post create --post_status=publish --post_content="Measured." --porcelain)
+		page=$(w post create --post_type=page --post_status=publish --post_content="Measured." --porcelain)
+		post_url=$(w post get $post --field=url)
+		page_url=$(w post get $page --field=url)
+		on_home=$(measure home); on_post=$(measure post); on_page=$(measure page)
+		auto=$(w option list "--search=perftoc_*" --autoload=on --fields=option_name,size_bytes --format=csv | awk -F, "NR > 1 { s += \$2 } END { print s + 0 }")
+		echo "perftoc autoload: $auto bytes"
 		w plugin deactivate performant-table-of-contents $net --skip-plugins=action-scheduler --quiet
-		settle
-		off=$(lower)
-		hooks
-		echo "front-end queries: active $on, inactive $off"
-		[ "$on" -le "$off" ]'
-	line="$(grep -m1 '^front-end queries:' "$LOGS/budget.log" || tail -n1 "$LOGS/budget.log")"
+		off_home=$(measure home); off_post=$(measure post); off_page=$(measure page)
+		bad=""
+		# Each load passes only if active <= inactive; the first to fail is named.
+		line() { echo "front-end queries ($1): active $2, inactive $3"; [ "$2" -le "$3" ] || bad="${bad:-$1}"; }
+		line "home page" $on_home $off_home
+		line "single post" $on_post $off_post
+		line "single page" $on_page $off_page
+		[ "$auto" -le 2048 ] || bad="${bad:-autoload $auto bytes, over 2,048}"
+		[ -z "$bad" ] || echo "budget first failure: $bad"
+		[ -z "$bad" ]'
+	first="$(sed -n 's/^budget first failure: //p' "$LOGS/budget.log" | head -n1 || true)"
+	auto="$(sed -n 's/^perftoc autoload: //p' "$LOGS/budget.log" | head -n1 || true)"
+	counts="$(grep '^front-end queries (' "$LOGS/budget.log" | sed 's/^front-end queries //' | paste -sd'|' - | sed 's/|/; /g' || true)"
 	if [ "$STATUS" = 0 ]; then
-		report PASS Budget "+0 queries on a front-end load (${line#front-end queries: })" "$SECS"
+		report PASS Budget "+0 queries on a front-end load: $counts; autoload $auto" "$SECS"
 	else
-		report FAIL Budget "SPEC §10, front-end +0 queries: ${line}" "$SECS"
+		report FAIL Budget "SPEC §10, front-end +0 queries, first failing: ${first:-$(tail -n1 "$LOGS/budget.log")}; ${counts:-no counts}; autoload ${auto:-not measured}" "$SECS"
 	fi
 }
 
