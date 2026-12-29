@@ -9,7 +9,6 @@ const SCREEN = '/wp-admin/options-general.php?page=performant-table-of-contents'
 const OPTION = 'perftoc_settings';
 const CANARY_TITLE = 'Diagnostics canary 7Q';
 const CANARY_SLUG = 'diagnostics-canary-7q';
-const ADMIN_EMAIL = 'admin@example.com';
 
 // Every key Settings::defaults() has, so the block must print one line for each.
 const SETTINGS_KEYS = [
@@ -66,10 +65,15 @@ test.describe( 'Copy diagnostics block', () => {
 	let originalSettings = '';
 	let canaryId = '';
 	let canaryUrl = '';
+	// The site's real user 1: the block must never print this login or email.
+	let adminLogin = '';
+	let adminEmail = '';
 
 	test.beforeAll( () => {
 		// Keep what the site had, so afterAll can put it back exactly.
 		originalSettings = wpCli( `option get ${ OPTION } --format=json` ).trim();
+		adminLogin = wpCli( 'user get 1 --field=user_login' ).trim();
+		adminEmail = wpCli( 'user get 1 --field=user_email' ).trim();
 		// A leftover canary from an interrupted run would make the slug unique-ified; remove it first.
 		wpCli( `post delete $(wp post list --post_type=any --name=${ CANARY_SLUG } --format=ids) --force` );
 		canaryId = wpCli( `post create --post_title=${ sq( CANARY_TITLE ) } --post_name=${ CANARY_SLUG } --post_status=publish --porcelain` ).trim();
@@ -93,34 +97,51 @@ test.describe( 'Copy diagnostics block', () => {
 		await page.goto( SCREEN );
 		const block = parseBlock( await page.locator( '#perftoc-diagnostics' ).inputValue() );
 
-		// Versions and the theme.
-		expect( block.get( 'Plugin version' ) ).toBe( JSON.parse( wpCli( 'plugin get performant-table-of-contents --fields=version --format=json' ) ).version );
-		expect( block.get( 'WordPress version' ) ).toBe( wpCli( 'core version' ).trim() );
+		// A failed WP-CLI call returns '' (wpCli() appends || true), so each value the block is compared with
+		// must be non-empty first; otherwise an empty string could match an empty line.
+		const pluginVersion = JSON.parse( wpCli( 'plugin get performant-table-of-contents --fields=version --format=json' ) || '{}' ).version;
+		const coreVersion = wpCli( 'core version' ).trim();
 		const themeSlug = wpCli( 'theme list --status=active --field=name' ).trim().split( '\n' )[ 0 ];
-		const theme = JSON.parse( wpCli( `theme get ${ themeSlug } --fields=name,version --format=json` ) );
+		const theme = JSON.parse( wpCli( `theme get ${ themeSlug } --fields=name,version --format=json` ) || '{}' );
+		const dbVersion = wpCli( 'option get perftoc_db_version' ).trim();
+		expect( pluginVersion, 'WP-CLI plugin version' ).toBeTruthy();
+		expect( coreVersion, 'WP-CLI core version' ).toBeTruthy();
+		expect( theme.name, 'WP-CLI theme name' ).toBeTruthy();
+		expect( theme.version, 'WP-CLI theme version' ).toBeTruthy();
+		expect( dbVersion, 'WP-CLI perftoc_db_version' ).toBeTruthy();
+		expect( adminLogin, 'WP-CLI user 1 login' ).toBeTruthy();
+		expect( adminEmail, 'WP-CLI user 1 email' ).toBeTruthy();
+
+		// Versions and the theme.
+		expect( block.get( 'Plugin version' ) ).toBe( pluginVersion );
+		expect( block.get( 'WordPress version' ) ).toBe( coreVersion );
 		expect( block.get( 'Theme' ) ).toBe( `${ theme.name } ${ theme.version }` );
 
 		// Active plugins: the same names and versions, whatever order each side lists them in.
 		expect( items( block.get( 'Active plugins' ) ?? '' ) ).toEqual( activePluginsFromCli().sort() );
 
 		// The database version the plugin stored.
-		expect( block.get( 'perftoc_db_version' ) ).toBe( wpCli( `option get perftoc_db_version` ).trim() );
+		expect( block.get( 'perftoc_db_version' ) ).toBe( dbVersion );
 
 		// Every settings key has a line, and each stored value prints as Diagnostics::format() would.
 		const stored: Record< string, unknown > = JSON.parse( wpCli( `option get ${ OPTION } --format=json` ) || '{}' );
-		for ( const [ key, value ] of Object.entries( KNOWN_SETTINGS ) ) {
-			expect( block.get( `perftoc_settings.${ key }` ), key ).toBe( formatSetting( key, stored[ key ] ?? value ) );
+		for ( const key of Object.keys( KNOWN_SETTINGS ) ) {
+			expect( stored, `stored ${ key }` ).toHaveProperty( key );
+		}
+		for ( const [ key ] of Object.entries( KNOWN_SETTINGS ) ) {
+			expect( block.get( `perftoc_settings.${ key }` ), key ).toBe( formatSetting( key, stored[ key ] ) );
 		}
 		for ( const key of SETTINGS_KEYS ) {
 			expect( block.has( `perftoc_settings.${ key }` ), `a line for ${ key }` ).toBe( true );
 		}
 
-		// Nothing personal: no canary title, slug or URL, and no admin login or email.
+		// Nothing personal: no canary title, slug or URL, and no login or email of the site's user 1.
 		const text = await page.locator( '#perftoc-diagnostics' ).inputValue();
 		expect( text ).not.toContain( CANARY_TITLE );
 		expect( text ).not.toContain( CANARY_SLUG );
 		expect( text ).not.toContain( canaryUrl );
-		expect( text ).not.toContain( ADMIN_EMAIL );
+		expect( text ).not.toContain( adminEmail );
+		expect( text ).not.toContain( adminLogin );
 		expect( text ).not.toMatch( /\badmin\b/i );
 	} );
 } );
