@@ -312,6 +312,7 @@ check_budget() {
 	# back (or is deleted if it wasn't set). budget.log has each load's stage rows
 	# and, per load, the hooks that made queries (the port of document-library#208).
 	# The fixture post and page are deleted on exit, however the step ends.
+	# Its FAIL path and that clean-up were shown in #121, not only read.
 	# Kept out of the script below.
 	# shellcheck disable=SC2016 # expands inside the stack
 	step budget budget.log "$WP_FN
