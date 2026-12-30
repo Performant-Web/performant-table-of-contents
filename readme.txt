@@ -1,4 +1,5 @@
 === Performant Table of Contents ===
+Contributors: performantweb
 Tags: table of contents, toc, headings, anchor links, block
 Requires at least: 6.8
 Tested up to: 7.2
