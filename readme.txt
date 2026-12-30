@@ -25,6 +25,8 @@ What it promises:
 * An empty list is never printed. With too few headings, the page shows nothing.
 * No data leaves your site and no visitor data is stored.
 
+To make ids permanent in posts you published earlier, run `wp perftoc write-ids` (a dry run), then `wp perftoc write-ids --yes`.
+
 Settings are under Settings → Table of Contents: post types, position, minimum headings, which heading levels to list (H2 to H6, default H2 to H4), ordered or bulleted list, title, start collapsed, offset for a sticky header, and smooth scrolling for visitors who have not asked for less motion.
 
 You can also collapse the sub-headings under each heading, keep the list in view while the reader scrolls, and set the text, link, background and border colours, the maximum width and the font size of the list. Leave any of these empty to keep your theme's look. None of them needs JavaScript on the front end.
@@ -53,6 +55,10 @@ Its settings and the per-post "no table of contents" choices are removed, on eve
 = Do heading links keep working after I edit a heading? =
 
 Yes. When you save a post that has the block, or whose type is ticked in the settings, the plugin adds an id to each heading from H2 to H6 that has none, and never changes one that exists. Headings inside other blocks (such as Custom HTML) get an id only when the page is shown. Page builders that keep their content outside the normal post content are not written to; their lists use ids made when the page is shown.
+
+= How do I write ids into posts I published before installing? =
+
+Run `wp perftoc write-ids` to see which published posts of the ticked post types would get ids. It saves nothing. Then run `wp perftoc write-ids --yes` to write them. Ids already there are kept, and a post that needs none is not saved. On a network, add `--url=<site>` for each site.
 
 = My sticky header covers the heading I jumped to. What do I do? =
 

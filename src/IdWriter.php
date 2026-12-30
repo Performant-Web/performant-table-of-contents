@@ -66,6 +66,21 @@ class IdWriter {
 	}
 
 	/**
+	 * How many ids write() would add to this content (the same rules, so the count never disagrees).
+	 *
+	 * @param string $content Unslashed post content.
+	 */
+	public function count_missing( string $content ): int {
+		$written = $this->write( $content );
+		if ( $written === $content ) {
+			return 0;
+		}
+		$scanner = new HeadingScanner();
+		$with    = count( $scanner->scan( $written )['ids'] );
+		return max( 0, $with - count( $scanner->scan( $content )['ids'] ) );
+	}
+
+	/**
 	 * Should this row be written to?
 	 *
 	 * @param array<string, mixed> $data Post row.

@@ -10,3 +10,7 @@ parameters:
 		- src
 	bootstrapFiles:
 		- tests/phpstan-bootstrap.php
+	ignoreErrors:
+		# WP-CLI is loaded only under WP-CLI; PHPUnit and PHPStan do not have it.
+		- message: '#WP_CLI#'
+		  path: src/WriteIdsCommand.php
