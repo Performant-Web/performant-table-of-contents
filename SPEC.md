@@ -7,7 +7,7 @@
 | Slug | `performant-table-of-contents` (free on WordPress.org: yes, checked 2026-12-25: the plugin URL redirects to search; recheck before the repo is created) |
 | Status | approved 2026-12-25 |
 | Category | search-growth |
-| Last updated | 2026-12-28 (release docs: readme, docs/ROLLBACK.md, and the v0.1 table's v0.2 rows; v0.2 added 2026-12-26) |
+| Last updated | 2026-12-30 (issue #122: the four later lines decided; F13 added for v0.3); 2026-12-28 (release docs: readme, docs/ROLLBACK.md, and the v0.1 table's v0.2 rows; v0.2 added 2026-12-26) |
 | Minimum versions | WordPress 6.8, PHP 8.0 (factory `research/PRODUCTION_PROFILE.md`) |
 | Research | factory `research/performant-table-of-contents.md` (figures of 2026-12-25) |
 | Taste and defaults | factory [`design-guidance.md`](https://github.com/Performant-Web/factory/blob/main/design-guidance.md) |
@@ -65,8 +65,8 @@ Public facts only, from the WordPress.org API and each plugin's short descriptio
 | Gutenberg block (listed as paid in their description) | v0.1, free | F1 |
 | Collapsible list | v0.1, with `<details>`, no script | F4 |
 | Collapsible sub-headings (listed as paid) | later | needs script or a heavier markup; §7 |
-| Fixed / sticky list (listed as paid) | later | needs script; §7 |
-| Highlight of the current heading while scrolling (listed as paid) | later | needs script; §7 |
+| Fixed / sticky list (listed as paid) | not doing (script route); CSS route in v0.2 (F10) | needs script (§6 rule 3); §7 |
+| Highlight of the current heading while scrolling (listed as paid) | later, not now (decided 2026-12-30; revisit after first-user feedback) | needs script; §7 |
 | Elementor widget, ACF support, AMP (listed as paid) | not doing in v0.1 | §7 |
 | Design options (listed as paid) | later; v0.1 has no colour or font options, the list takes the theme's | §7 |
 | Reading time (listed as paid) | not doing | not about the contents list |
@@ -113,11 +113,11 @@ What v0.1 does, all of it free: the free tier does the basic job completely (STA
 | Headings from: the post's own content, reusable blocks and synced patterns inside it, shortcodes and the Custom HTML block, classic content; anything that reaches `the_content` as HTML | yes (F6) |
 | Settings page: post types, position, minimum headings, levels, start collapsed, offset | yes (F7) |
 | Copy diagnostics (CORE C8) | yes (F7) |
-| WP-CLI command to write ids into posts already published | later |
-| Highlight of the heading being read | later (needs script; if built, loaded only on pages that use it) |
+| WP-CLI command to write ids into posts already published | **v0.3** (F13): a dry run by default, `--yes` to write |
+| Highlight of the heading being read | later, not now (needs script; revisit after first-user feedback) |
 | Sticky list and collapsing of sub-headings | v0.2 (F9, F10); see the v0.2 table below |
 | Design options (colours, maximum width, font size) | v0.2 (F11) |
-| Elementor and other builders' own widgets | later |
+| Elementor and other builders' own widgets | later; not scheduled (§15 question 7) |
 
 **v0.2 scope** (**v0.2**, all of it free, drafted 2026-12-26 from the "later" lines above; it needs the owner's approval before it is built). It keeps every §6 rule, so it adds no script, no outside request and no new personal data. v0.2 issues do not wait for a v0.1 release.
 
@@ -128,13 +128,18 @@ What v0.1 does, all of it free: the free tier does the basic job completely (STA
 | Design options: text, link, background and border colours, maximum width, font size; all optional, none set = the theme's | **v0.2** (F11) |
 | Settings screen and Copy diagnostics carry the v0.2 settings | **v0.2** (F12) |
 
-**Later lines that stay later, and why** (§6 rule 3 or a dependency; each is listed for the owner's decision, not scheduled):
-- **WP-CLI command to write ids into posts already published.** It edits many posts at once, which is a bulk change of the owner's content.
-- **Highlight of the heading being read.** CSS alone cannot know which heading is on screen; it needs script (§6 rule 3).
-- **Sticky list that stays on screen outside the content, and sub-heading collapse that follows scrolling.** Both need script.
-- **Elementor and other builders' own widgets.** Each needs that builder's own interface, which this file does not describe (see §15).
+**v0.3 scope** (**v0.3**, decided 2026-12-30 on issue #122 by the owner, from the "later" lines above; free; built after v0.2 as banked work). It keeps every §6 rule: it writes only heading ids, through `IdWriter`, and makes no outside request.
+
+| Capability | In v0.3 |
+| --- | --- |
+| WP-CLI command `wp perftoc write-ids`: writes ids into already-published posts of the ticked post types, a dry run unless `--yes` | **v0.3** (F13) |
+
+**Later lines that stay later, and why** (§6 rule 3 or a dependency; decided 2026-12-30 on issue #122, not scheduled):
+- **Highlight of the heading being read.** Not now. CSS alone cannot know which heading is on screen; it needs script (§6 rule 3). Revisit after first-user feedback (ROADMAP "Next"). If built later, a SPEC change narrows §6 rule 3 to "a small script only on pages that show a list", and only on those pages.
+- **Elementor and other builders' own widgets.** Not scheduled. Each needs that builder's own interface, which this file does not describe (§15 question 7). A user request naming one builder leads to a SPEC change for that builder only.
 
 **Not doing (v1), and why:**
+- **A list that stays on screen outside the content, and sub-heading collapse that follows scrolling.** Both need script (§6 rule 3). The CSS sticky list (F10, v0.2) covers the common case.
 - **Headings drawn by a page builder after `the_content`** (the builder prints them itself, from its own data, without passing them through `the_content`). The list cannot see them; the block says so in the editor (F6).
 - **AMP.** Out of scope (research file).
 - **A list in a widget area or the sidebar.** Needs the page's headings from outside the content; not v0.1.
@@ -249,6 +254,18 @@ v1 is done when every box is checked. Test files are in §12.
    - [ ] Given a site upgraded from v0.1, when the upgrade has run, then the v0.2 settings have their defaults, every v0.1 setting is as it was, and the front end looks as before (F9 and F10 off, no design option).
    - [ ] Given the plugin is deleted and "keep data" is not ticked, when the leftover scan runs, then nothing from v0.2 remains (F8): it adds no option, so the one `perftoc_settings` option is the only one.
 
+**v0.3 flow** (**v0.3**; continues the numbering; no script, outside request or personal data).
+
+13. **F13 (v0.3): Write ids into published posts from the command line.** `wp perftoc write-ids` runs `IdWriter` on each published post of a post type ticked in settings, so the ids are made permanent before the owner edits again. A dry run is the default; `--yes` writes. Component: `WriteIdsCommand`.
+   - [ ] Given no `--yes`, when run on a site with three ticked posts that have headings without ids, then it prints each post's ID, title and the number of ids it would write, and no post is saved (its content and modified date are unchanged).
+   - [ ] Given `--yes`, when run, then each of those posts is saved once, through `IdWriter`, and its headings get the ids `IdMaker` makes (as F3).
+   - [ ] Given a published post whose type is not ticked in settings, when the command runs with `--yes`, then that post is not saved and its content is not changed.
+   - [ ] Given a heading with an id already (typed by the author, or set by another plugin or the theme), when the command runs with `--yes`, then that id is kept and not replaced (§6 rule 4).
+   - [ ] Given a post whose headings all have ids already, when the command runs with `--yes`, then the post is not saved again.
+   - [ ] Given a post with headings and other markup (images, links, a TOC block), when the command runs with `--yes`, then the only change to its content is the `id` attributes added to headings (§6 rule 2).
+   - [ ] Given no post type ticked, when the command runs, then it prints that no post type is ticked, writes nothing and exits without error.
+   - [ ] Error state: given a post that fails to save, when the command runs with `--yes`, then the command reports that post's ID, goes on with the next post, and exits with a non-zero status at the end.
+
 ## 9. Design
 
 - **Components** (one job each):
@@ -279,6 +296,12 @@ v1 is done when every box is checked. Test files are in §12.
 | --- | --- | --- | --- |
 | 18 | `Appearance` (v0.2) | Reads the design options and the sticky choice, checks each (hex colour, number with `px`/`rem`/`em`/`%`), and returns the CSS variables and rules that `ListRenderer` adds to its one inline style; returns nothing when none is set | 2 |
 | 19 | `SubListRenderer` (v0.2) | Prints the nested sub-lists inside `<details>` with an accessible summary name; falls back to the v0.1 markup when "Sub-headings" is off | 8, 9 |
+
+**v0.3 component** (**v0.3**; continues the numbering above):
+
+| # | Component | Responsibility | Depends on |
+| --- | --- | --- | --- |
+| 20 | `WriteIdsCommand` (v0.3) | The WP-CLI command `perftoc write-ids`, registered only when WP-CLI runs. Lists the published posts of the ticked post types; a dry run by default; with `--yes` it calls `IdWriter` once per post, each in its own save, and reports a failed save without stopping | 2, 7 |
 
 `ListRenderer` (row 9) calls both and prints the result with the existing escaping; the block and shortcode pass the new attributes through `Block` (row 10) and `Shortcode` (row 11), and `SettingsScreen` (row 3) shows the new settings. No v0.1 row changes its job.
 
@@ -311,6 +334,7 @@ v1 is done when every box is checked. Test files are in §12.
 | `src/Plugin*` | all | administrator |
 | `src/Appearance*` (v0.2) | F10, F11, F12 | administrator, editor (refused for site settings), a logged-out visitor |
 | `src/SubListRenderer*` (v0.2) | F9 | editor, a logged-out visitor |
+| `src/WriteIdsCommand*` (v0.3) | F13 | site operator with WP-CLI (server access) |
 
 **v0.2 hook** (**v0.2**; public API like the others): `perftoc_inline_style` filters the finished inline style text; it is escaped again after the filter. Block attributes added: `subHeadings` (`off`, `open`, `closed`) and `sticky` (boolean); the saved markup does not change (dynamic block).
 
@@ -361,6 +385,7 @@ v1 is done when every box is checked. Test files are in §12.
 | F10 (v0.2) | PHPUnit `AppearanceTest` (sticky rule, offset, only the first list, none when no list); Playwright `sticky.spec`, `no-layout-shift.spec` with sticky on | Each F10 line passes; the list stays in view in the block theme and one classic theme fixture; zero layout-shift entries |
 | F11 (v0.2) | PHPUnit `AppearanceTest` (every accepted and refused value, byte-identical style when none is set, contrast warning); Playwright `appearance.spec` | Each F11 line passes; no raw setting text reaches the page; the editor request is refused |
 | F12 (v0.2) | PHPUnit `SettingsTest` and `UpgradeTest` (v0.1 → v0.2 defaults), `DiagnosticsTest`; Playwright `settings.spec` | Each F12 line passes; the org leftover scan finds nothing |
+| F13 (v0.3) | PHPUnit `WriteIdsCommandTest` (dry run writes nothing; `--yes` writes ticked types only, once per post; never replaces an id; other content byte-identical; a failed save is reported and the run goes on) | Each F13 line passes |
 | STANDARDS N1, N2, N4 | Org pain suite | No notice or menu outside our screen; no outside request |
 | STANDARDS N8 | PHPUnit, large fixture | A 5,000-heading page lists 100 and finishes in the nightly budget |
 
@@ -372,6 +397,7 @@ Edge cases to test: an empty post; headings only inside a block that renders lat
 - **Personal data:** none stored; no visitor data of any kind; no exporter or eraser needed (stated in the privacy-policy suggestion text).
 - **Capabilities and nonces:** the settings screen requires `manage_options` and a nonce; the opt-out box is saved only for a user who can edit that post (`edit_post`) with a nonce; the Copy diagnostics button needs `manage_options`. There is no REST route or AJAX action.
 - **Output:** the list's text is plain text from the heading, escaped with `esc_html`; ids are made only from letters, numbers and `-` and escaped with `esc_attr`; the links are `#` plus the id, escaped with `esc_attr`. Heading text from content is never output as HTML in the list.
+- **WP-CLI (v0.3):** `write-ids` runs only where someone already has WP-CLI access to the site. It makes no request, stores nothing and adds no capability check beyond that access.
 - **Writing ids:** `IdWriter` changes only the `id` attribute of a heading, inside the post's own saved content, for a user who already may save that post. It uses the HTML processor, not a pattern replace, so malformed markup is left as it is.
 - **Input:** all settings pass the schema (CORE C2). The shortcode's attributes are cleaned the same way as the block's.
 
@@ -391,7 +417,7 @@ Edge cases to test: an empty post; headings only inside a block that renders lat
 
 5. **(v0.2) Sticky inside the theme.** `position: sticky` works only while the list's parent is on screen and no ancestor clips overflow; some themes do. The developer tries it in a block theme and one popular classic theme; if the list does not stay, the note in F10 says so and the readme says what to do. Resolved by the developer.
 6. **(v0.2) Markup of the sub-list control.** The link and the toggle are separate (a `<details>` after the link, not the link inside the `<summary>`) so that a link is never nested in the control. The developer checks the keyboard and one screen reader and records the accessible names. Resolved by the developer.
-7. **(v0.2) Page-builder widgets.** This file has no facts about how any builder's widget interface works, and none are added here. The owner decides whether to write one, and an issue states which builder and what it exposes. Open.
+7. **(v0.2) Page-builder widgets.** This file has no facts about how any builder's widget interface works, and none are added here. Decided 2026-12-30 (issue #122): not scheduled. A user request naming one builder leads to a SPEC change for that builder, with its interface researched into this file at that point.
 
 ## 16. Sources
 

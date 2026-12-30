@@ -13,4 +13,6 @@
 4. Settings and `SettingsScreen` fields, Copy diagnostics, and the v0.1 → v0.2 migration in `Lifecycle` with `UpgradeTest` (F12).
 5. Playwright: `sub-collapse.spec`, `sticky.spec`, `appearance.spec`, and `no-layout-shift.spec` with the v0.2 options on. Then the §10 budget lines.
 
-**Next:** feedback from the first users, then the **later** lines left in SPEC §7 (each waits for the owner's decision), then the Pro candidates in SPEC §7 (in the Pro repo, once v0.1 ships).
+**Then v0.3** (SPEC §8 F13, decided 2026-12-30 on issue #122, banked at `priority:3`): `wp perftoc write-ids` (dry run unless `--yes`) with `WriteIdsCommand` (§9 row 20) and `WriteIdsCommandTest` (§12). It is built after v0.2; the planner files its issue.
+
+**Next:** feedback from the first users. The later lines left in SPEC §7 are decided and not scheduled: the highlight of the heading being read (revisit after that feedback) and builder widgets (only on a user request naming one builder). Then the Pro candidates in SPEC §7 (in the Pro repo, once v0.1 ships).
