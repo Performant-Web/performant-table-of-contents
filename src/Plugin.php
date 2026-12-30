@@ -44,6 +44,11 @@ final class Plugin {
 		AutoInsert::register();
 		IdWriter::register();
 
+		// WP-CLI only: nothing is hooked on a web request.
+		if ( defined( 'WP_CLI' ) && WP_CLI && class_exists( 'WP_CLI' ) ) {
+			\WP_CLI::add_command( 'perftoc write-ids', new WriteIdsCommand() );
+		}
+
 		/**
 		 * Fires once the plugin has booted.
 		 */
