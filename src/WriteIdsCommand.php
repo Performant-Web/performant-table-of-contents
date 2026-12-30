@@ -117,7 +117,7 @@ class WriteIdsCommand {
 					$title = trim( wp_strip_all_tags( get_the_title( $post ) ) );
 					$title = '' === $title ? '(no title)' : $title;
 					if ( ! $yes ) {
-						$lines[] = "$id\t$title\t$n ids to write";
+						$lines[] = "$id\t$title\t" . $this->noun( $n, 'id', 'ids' ) . ' to write';
 						++$posts;
 						$ids += $n;
 						continue;
@@ -129,7 +129,7 @@ class WriteIdsCommand {
 						$lines[] = "Post $id could not be saved: $msg";
 						continue;
 					}
-					$lines[] = "$id\t$title\t$n ids written";
+					$lines[] = "$id\t$title\t" . $this->noun( $n, 'id', 'ids' ) . ' written';
 					++$posts;
 					$ids += $n;
 				}
@@ -171,13 +171,29 @@ class WriteIdsCommand {
 		if ( 0 === $posts && 0 === $failed ) {
 			$lines[] = 'No published post needs heading ids. Nothing was written.';
 		} elseif ( $yes ) {
-			$lines[] = "Wrote $ids ids to $posts posts." . ( $failed ? " $failed posts could not be saved." : '' );
+			$lines[] = sprintf( 'Wrote %s to %s.', $this->noun( $ids, 'id', 'ids' ), $this->noun( $posts, 'post', 'posts' ) )
+				. ( $failed ? ' ' . $this->noun( $failed, 'post', 'posts' ) . ' could not be saved.' : '' );
 		} else {
-			$lines[] = "Dry run: $posts posts would get $ids ids. Nothing was saved. Run again with --yes to write them.";
+			$lines[] = sprintf(
+				'Dry run: %s would get %s. Nothing was saved. Run again with --yes to write them.',
+				$this->noun( $posts, 'post', 'posts' ),
+				$this->noun( $ids, 'id', 'ids' )
+			);
 		}
 		return array(
 			'lines' => $lines,
 			'exit'  => $failed ? 1 : 0,
 		);
+	}
+
+	/**
+	 * A count with its noun in the right number: "1 id", "2 ids".
+	 *
+	 * @param int    $n        Count.
+	 * @param string $singular Noun for 1.
+	 * @param string $plural   Noun for any other count.
+	 */
+	private function noun( int $n, string $singular, string $plural ): string {
+		return $n . ' ' . ( 1 === $n ? $singular : $plural );
 	}
 }
