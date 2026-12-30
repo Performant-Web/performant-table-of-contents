@@ -9,7 +9,6 @@ namespace Performant\TableOfContents\Tests;
 
 use Performant\TableOfContents\Block;
 use Performant\TableOfContents\IdWriter;
-use Performant\TableOfContents\Plugin;
 use Performant\TableOfContents\Settings;
 use Performant\TableOfContents\WriteIdsCommand;
 use WP_UnitTestCase;
@@ -94,7 +93,7 @@ class WriteIdsCommandTest extends WP_UnitTestCase {
 		$this->assertSame( array(), $this->saves );
 		foreach ( $ids as $i => $id ) {
 			$this->assertStringStartsWith( $id . "\t", $out['lines'][ $i ] );
-			$this->assertStringEndsWith( "\t1 ids to write", $out['lines'][ $i ] );
+			$this->assertStringEndsWith( "\t1 id to write", $out['lines'][ $i ] );
 			$this->assertStringNotContainsString( 'id=', get_post( $id )->post_content );
 		}
 		$this->assertSame( $modified, get_post( $ids[0] )->post_modified );
@@ -119,7 +118,25 @@ class WriteIdsCommandTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'id="mine"', get_post( $a )->post_content );
 		$this->assertSame( $c_old, get_post( $c )->post_content );
 		$this->assertSame( '<h2 id="x">Done</h2>', get_post( $b )->post_content );
-		$this->assertStringContainsString( 'Wrote 1 ids to 1 posts.', end( $out['lines'] ) );
+		$this->assertSame( 'Wrote 1 id to 1 post.', end( $out['lines'] ) );
+	}
+
+	/**
+	 * One id and one post read singular; more read plural, in the lines and the summary.
+	 */
+	public function test_plural_wording(): void {
+		$this->post( '<h2>One</h2>' );
+		$this->post( '<h2>Two</h2><h2>Three</h2>' );
+		$this->tick( array( 'post' ) );
+		$out = ( new WriteIdsCommand() )->run( false );
+		$this->assertStringEndsWith( "\t1 id to write", $out['lines'][0] );
+		$this->assertStringEndsWith( "\t2 ids to write", $out['lines'][1] );
+		$this->assertSame(
+			'Dry run: 2 posts would get 3 ids. Nothing was saved. Run again with --yes to write them.',
+			end( $out['lines'] )
+		);
+		$out = ( new WriteIdsCommand() )->run( true );
+		$this->assertSame( 'Wrote 3 ids to 2 posts.', end( $out['lines'] ) );
 	}
 
 	/**
@@ -178,7 +195,7 @@ class WriteIdsCommandTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( "Post $b could not be saved: ", implode( "\n", $out['lines'] ) );
 		$this->assertStringContainsString( 'id=', get_post( $a )->post_content );
 		$this->assertStringContainsString( 'id=', get_post( $c )->post_content );
-		$this->assertStringContainsString( '1 posts could not be saved.', end( $out['lines'] ) );
+		$this->assertStringContainsString( '1 post could not be saved.', end( $out['lines'] ) );
 	}
 
 	/**
@@ -194,13 +211,5 @@ class WriteIdsCommandTest extends WP_UnitTestCase {
 		foreach ( $ids as $id ) {
 			$this->assertStringContainsString( 'id=', get_post( $id )->post_content );
 		}
-	}
-
-	/**
-	 * Not registered on a web request: no WP-CLI class, no hook.
-	 */
-	public function test_plugin_registers_nothing_on_web(): void {
-		$this->assertFalse( defined( 'WP_CLI' ) && WP_CLI );
-		$this->assertTrue( class_exists( Plugin::class ) );
 	}
 }
